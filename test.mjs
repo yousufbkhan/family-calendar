@@ -68,6 +68,8 @@ rows.push({...meeting,time:'13:00',end_time:''})
 assert.equal(times(60)[0].b,660)
 rows.push({...meeting,time:'',end_time:''})
 assert.equal(times(60).length,1)
+await api({name:'Sample',date:'2027-01-02',dates:['2027-01-02','2027-02-07'],status:'Free',time:'16:00'})
+assert.deepEqual((await api()).filter(e=>e.name==='Sample').map(e=>e.date).sort(),['2027-01-02','2027-02-07'])
 console.log('Passed')
 }finally{
  await new Promise(resolve=>server.close(resolve))

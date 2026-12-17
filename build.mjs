@@ -13,3 +13,5 @@ mkdirSync('dist',{recursive:true})
 writeFileSync('dist/index.html',html)
 copyFileSync('node_modules/@supabase/supabase-js/dist/umd/supabase.js','dist/supabase.js')
 
+
+for(const asset of ['manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'])copyFileSync('docs/'+asset,'dist/'+asset)

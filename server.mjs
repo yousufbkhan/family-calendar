@@ -22,6 +22,10 @@ export const server=createServer(async(req,res)=>{
     res.setHeader('WWW-Authenticate','Basic realm="Family", charset="UTF-8"')
     return send(401,'Sign in required')
   }
+  if(req.method==='GET'&&['/manifest.webmanifest','/icon-180.png','/icon-192.png','/icon-512.png'].includes(req.url)){
+    res.writeHead(200,{'Content-Type':req.url.endsWith('.png')?'image/png':'application/manifest+json'})
+    return res.end(readFileSync(new URL('./docs'+req.url,import.meta.url)))
+  }
   if(req.url==='/' && req.method==='GET'){
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
     return res.end(html)
@@ -36,7 +40,7 @@ export const server=createServer(async(req,res)=>{
       body+=chunk
       if(body.length>8192)return send(413,'Entry too large')
     }
-    const {id,date,name,title,time="",end_time="",endDate=date,notes,place="",participants="",status,remove}=JSON.parse(body)
+    const {id,date,name,title,time="",end_time="",endDate=date,dates,notes,place="",participants="",status,remove}=JSON.parse(body)
     if(remove){
       db.prepare('DELETE FROM entries WHERE id=?').run(id)
       return send(200,true)
@@ -47,11 +51,12 @@ export const server=createServer(async(req,res)=>{
       if(!['Free','Maybe','Busy'].includes(status))return send(400,'Invalid status')
       if(!dateOK(endDate)||endDate<date||Date.parse(endDate)-Date.parse(date)>365*86400000||
         !(time===''||/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(time)))return send(400,'Invalid availability range or time')
+      if(dates!=null&&(!Array.isArray(dates)||!dates.length||dates.length>366||!dates.every(d=>typeof d==='string'&&dateOK(d))))return send(400,'Choose valid dates')
+      const selected=dates||Array.from({length:1+(Date.parse(endDate)-Date.parse(date))/86400000},(_,i)=>new Date(Date.parse(date)+i*86400000).toISOString().slice(0,10))
       const save=db.prepare('INSERT OR REPLACE INTO entries VALUES(?,?)')
       db.exec('BEGIN')
       try{
-        for(let t=Date.parse(date);t<=Date.parse(endDate);t+=86400000){
-          const d=new Date(t).toISOString().slice(0,10)
+        for(const d of selected){
           item={id:d+'/'+name.trim().toLowerCase(),name:name.trim(),date:d,status,time}
           save.run(item.id,JSON.stringify(item))
         }

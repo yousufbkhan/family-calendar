@@ -3,6 +3,7 @@ let active=false
 let authVersion=0
 function lockCalendar(){
  $('finder').close();$('matches').replaceChildren();$('group').replaceChildren()
+ $('picker').close();picked.clear();$('people').replaceChildren();$('upcoming').replaceChildren();$('nextFree').replaceChildren();$('colorKey').replaceChildren();switchPage(true)
  active=false;version++;items=[]
  document.querySelector('main').hidden=true
  $('manage').hidden=true
@@ -54,6 +55,8 @@ async function manage(operation='list',address=''){
  finally{$('grant').disabled=false;$('newPass').value=''}
 }
 function start(){
+ $('home').insertBefore($('manage'),document.querySelector('.install'))
+ document.querySelector('header').append($('logout'))
  client.auth.onAuthStateChange((event,session)=>{
   const v=++authVersion
   $('logout').hidden=!session
@@ -107,12 +110,12 @@ async function api(data){
    if(batch.length<500)return rows
   }
  }
- const {remove,id,endDate,...fields}=data
+ const {remove,id,endDate,dates,...fields}=data
  fields.name=fields.name?.trim()
  let query
  if(remove)query=table().delete().eq('id',id)
  else if(fields.status){
-  const rows=dateRange(fields.date,endDate||fields.date).map(date=>({
+  const rows=(dates||dateRange(fields.date,endDate||fields.date)).map(date=>({
    date,name:fields.name,status:fields.status,time:fields.time,id:date+'/'+fields.name.toLowerCase()
   }))
   const {error}=await table().upsert(rows)

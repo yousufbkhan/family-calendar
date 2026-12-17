@@ -1,5 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png">
+<meta name="theme-color" content="#faf8f2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Family"><meta name="mobile-web-app-capable" content="yes">
 <title>Our family calendar</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1280px;padding:0 4% 40px;background:#faf8f2;color:#20384b;font:15px system-ui}header,nav,.row{display:flex;align-items:center;gap:10px}header{height:138px;position:relative;overflow:hidden}h1,h2{font:normal 36px Georgia;margin:0;letter-spacing:-1px}h1{font-size:clamp(30px,4vw,48px)}svg{position:absolute;right:0;bottom:0;width:36%;max-height:125px}main{display:grid;grid-template-columns:1fr 320px;background:white;border:1px solid #dedfd8;border-radius:22px;overflow:hidden}section,aside,dialog{padding:26px}aside{background:#f1f5f9;border-left:1px solid #dfe5eb}button,input,textarea{font:inherit;color:inherit;border:1px solid #dae0e4;background:white;border-radius:10px;padding:10px 14px}button{cursor:pointer;font-weight:550;font-size:14px}button:hover{filter:brightness(.95)}.push{margin-left:auto}.primary,.active{background:#285dcc;color:white;border-color:transparent}#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:24px 0 18px}small,b{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#617387}#grid small{text-align:center;padding-bottom:14px}.day{border-radius:0;border-width:1px 0 0;min-height:88px;text-align:left;padding:7px;display:block;align-content:start;overflow:hidden}.day span{display:inline-block;padding:5px;text-align:center;width:30px;border-radius:50%}.today span{background:#285dcc;color:white}.other{color:#99a4af;background:#fafbfc}.selected{box-shadow:inset 0 0 0 2px #4174df;border-radius:11px;background:#edf4ff}i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#299571;margin-right:4px}.Busy{background:#df7165}.Maybe{background:#eca733}em{display:block;font:12px system-ui;color:#254fa0;background:#dfebff;padding:3px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.legend{font-size:13px;display:flex;gap:16px}aside h2{margin:7px 0 26px;font-size:30px}h3{font-size:16px;margin:25px 0 12px}p{color:#617387;font-size:14px;line-height:1.6}.wide,.card{width:100%;margin:5px 0}.card{text-align:left;overflow-wrap:anywhere;padding:14px}.card p{margin:5px 0 0;white-space:pre-wrap}dialog{width:min(420px,94vw);border:none;border-radius:20px;color:inherit}dialog::backdrop{background:#10223566}label{display:block;margin:16px 0;font-size:14px}input,textarea{display:block;width:100%;margin-top:6px}#del{color:#b33}#error{color:#b33}
@@ -70,6 +72,46 @@ select{display:block;width:100%;font:inherit;padding:10px;border-radius:10px;bac
 #availability p{font-size:15px}
 #availability label{margin:8px 0}
 #find{color:#2452aa;margin-top:12px;min-height:44px}
+
+main{display:block;background:none;border:0;border-radius:0;overflow:visible;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+#colorKey{display:flex;gap:6px 14px;flex-wrap:wrap;overflow-wrap:anywhere}#calendar{display:grid;grid-template-columns:minmax(0,1fr) 320px;background:white;border:1px solid #dedfd8;border-radius:20px;overflow:hidden}
+#home{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.surface{background:white;border:1px solid #dedfd8;padding:24px;border-radius:20px;min-width:0;overflow-wrap:anywhere}
+.surface h2{font-size:30px;margin:6px 0 14px}
+#nextFree{background:#204b86;color:white;border:0}
+#nextFree p,#nextFree small{color:#e0ebff}
+#nextFree button{color:#174681}
+.agendaBox,.install{grid-column:1/-1}
+.personRow,.agenda{display:flex;align-items:center;gap:10px;text-align:left;min-height:54px;width:100%;padding:10px 0;border:0;border-top:1px solid #e6eaf0;border-radius:0;overflow-wrap:anywhere;font-size:16px}
+.state{color:#435970;font-weight:450;font-size:15px;text-align:right}
+.avatar{display:inline-grid;place-items:center;border-radius:50%;font:600 16px system-ui;color:white;flex:0 0 32px;height:32px}
+.agenda{display:block;border:0;border-left:4px solid;padding:3px 12px;margin:18px 0;border-radius:3px}
+.agenda p{margin:3px 0}
+#tabs{position:fixed;bottom:0;left:0;right:0;gap:0;background:#fff;border-top:1px solid #d9e0ea;z-index:3;padding:6px max(env(safe-area-inset-left),calc((100% - 760px)/2)) calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #17375c08}
+#tabs button{flex:1;min-width:0;min-height:56px;border:0;padding:2px 0;font-size:clamp(11px,3vw,14px);color:#4b6077}
+#tabs button[aria-pressed=true]{color:#215bc0;background:#edf4ff}
+#tabs svg{display:block;position:static;margin:0 auto 4px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#addTab svg{background:#265dcc;color:white;border-radius:50%;padding:3px;box-sizing:content-box;margin-bottom:0}
+#picker{width:min(460px,98vw);padding:16px}
+#pickGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;margin:14px 0}
+#pickGrid button{border:1px solid white;padding:0;min-height:46px;font-size:17px}
+#pickGrid small{padding:6px 0}
+#picker .row button{min-width:44px;min-height:44px;padding:6px}
+#pickTitle{font-size:24px}
+#backDates{overflow-wrap:anywhere;max-height:128px;overflow:auto}
+.install{padding:8px 12px;color:#275492}
+summary{cursor:pointer;min-height:44px;padding:10px 0}
+@media(display-mode:standalone){.install{display:none}}
+@media(max-width:900px){#calendar{display:block}#home{grid-template-columns:minmax(0,1fr);gap:12px}.surface{padding:18px}.surface h2{font-size:26px}#manage{margin:0 0 8px}#picker{padding:12px}#tabs button:last-child{flex:1.2}}
+@media(max-width:359px){#picker{max-width:100vw;width:100vw;padding:6px}#tabs button{font-size:10px}}
+
+#manage{min-height:46px;grid-column:1/-1}
+header:has(#logout:not([hidden])) svg{display:none}
+header #logout{position:static;margin-left:auto!important;background:transparent;color:#2855aa;border:0;white-space:nowrap;min-height:44px}
+header h1{line-height:1.06}
+html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+#tabs button{white-space:nowrap}
+#home .install{margin-bottom:10px}
 </style>
 <header><h1>Our family calendar</h1>
 <svg viewBox="0 0 400 130" aria-hidden="true">
@@ -80,9 +122,19 @@ select{display:block;width:100%;font:inherit;padding:10px;border-radius:10px;bac
 <path d="M82 54q10-3 16 6 4-10 15-11m20-15q8-1 13 6 4-8 11-8" stroke="#20384b" stroke-width="3" fill="none" stroke-linecap="round"/>
 </svg></header>
 <div id="error" role="alert"></div>
-<main hidden><section><nav><h2 id="month"></h2><button class="push" id="today">Today</button><button id="prev" aria-label="Previous month">❮</button><button id="next" aria-label="Next month">❯</button></nav>
-<div id="grid"></div><div class="legend"><span class="planKey">Plans</span><span><i></i>Free</span><span><i class="Maybe"></i>Maybe</span><span><i class="Busy"></i>Busy</span></div></section>
-<aside id="detail"></aside></main>
+<main hidden><div id="home">
+<div class="surface"><small>Today</small><h2 id="homeDate"></h2><div id="people"></div><button class="wide primary" id="quickHome">Quick availability</button></div>
+<div id="nextFree" class="surface"></div>
+<div class="surface agendaBox"><div class="row"><h2>Upcoming plans</h2></div><div id="upcoming"></div></div>
+<details class="install"><summary>Add to iPhone Home Screen</summary><p>Open this page in Safari. Tap Share, then Add to Home Screen. Turn on Open as Web App if shown, then tap Add. Sign in when prompted. Internet access is required.</p></details>
+</div><div id="calendar" hidden><section><nav><h2 id="month"></h2><button class="push" id="today">Today</button><button id="prev" aria-label="Previous month">❮</button><button id="next" aria-label="Next month">❯</button></nav>
+<div id="grid"></div><div class="legend"><span class="planKey">Plans</span><span id="colorKey"></span></div><button class="wide" id="quickCal">Quick availability</button></section>
+<aside id="detail"></aside></div><nav id="tabs" aria-label="Family calendar"><button id="homeTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Home</button><button id="calTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5H21V21H3ZM3 10H21M7 3V7M17 3V7M8 15H10M14 15H16"/></svg>Calendar</button><button id="addTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V20M4 12H20"/></svg>Add</button><button id="findTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17L22 22M19 11A8 8 0 1 1 3 11A8 8 0 1 1 19 11M11 6V11L14 13"/></svg>Find time</button><button id="quickTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12L9 17L20 5"/></svg>Availability</button></nav></main>
+<dialog id="picker" aria-labelledby="pickTitle">
+<div class="row"><h2 id="pickTitle">Quick availability</h2><button id="pickCancel" class="push" aria-label="Close">×</button></div>
+<p>Tap any dates, even across months. Tap again to deselect.</p>
+<div class="row"><button id="pickPrev" aria-label="Previous month">❮</button><strong id="pickMonth"></strong><button id="pickNext" class="push" aria-label="Next month">❯</button></div>
+<div id="pickGrid"></div><button class="primary wide" id="applyDates">Continue</button></dialog>
 <dialog id="finder" aria-labelledby="findHeading">
 <div class="row"><h2 id="findHeading">Find a time</h2><button id="finderClose" class="push">Done</button></div>
 <p>Choose who’s coming. Only confirmed availability counts. Names come from calendar entries, not logins.</p>
@@ -94,7 +146,7 @@ select{display:block;width:100%;font:inherit;padding:10px;border-radius:10px;bac
 <div id="matches" aria-live="polite"></div></dialog>
 <dialog id="modal"><form id="form"><div class="row"><h2 id="heading"></h2><button class="push" type="button" id="close" aria-label="Close">×</button></div>
 <label><span id="nameLabel">Your name</span><input id="person" maxlength="40" required list="names"></label><datalist id="names"></datalist>
-<label>Date<input id="date" type="date" required></label>
+<button type="button" class="wide" id="backDates" hidden></button><label>Date<input id="date" type="date" required></label>
 <div id="fields"><label>Plan<input id="title" maxlength="90" placeholder="Family dinner"></label><label>Start time (optional)<input id="time" type="time"></label><label>End time<input id="end_time" type="time"></label><p>Leave both times blank for all day. Without an end time, a plan blocks the rest of the day. Use midnight to finish at day’s end.</p><label>Who’s going? (comma-separated)<input id="participants" maxlength="500" placeholder="Sam, Alex, Grandma"></label><label>Location (optional)<input id="place" maxlength="200" placeholder="Restaurant, venue or address"></label><label>Notes<textarea id="notes" maxlength="500"></textarea></label></div>
 <div id="availability">
 <label>Through (optional, inclusive)<input type="date" id="through"></label>
@@ -252,9 +304,124 @@ async function openFinder(){
 }
 $('finder').onchange=suggest
 $('finderClose').onclick=()=>$('finder').close()
+const palette=['#7c4158','#ac461e','#535d75','#2559bc','#087666','#744f25','#4c659c','#316449','#946127','#9c3561','#7343a6','#006885']
+function color(name){return palette[[...who(name)].reduce((h,c)=>(h*33+c.codePointAt(0))%palette.length,0)]}
+function badge(parent,name){
+ const el=add(parent,'span',name.slice(0,1).toUpperCase(),'avatar')
+ el.style.background=color(name);el.setAttribute('aria-hidden','true');parent.prepend(el)
+}
+function roster(){
+ const names=new Map()
+ for(const e of items)for(const raw of [e.name,...(e.participants||'').split(',')]){
+  const n=canonical(raw)
+  if(n&&n.length<=40)names.set(who(n),n)
+ }
+ return [...names.values()].sort()
+}
+const shortDate=d=>fmt(new Date(d+'T12:00'),{weekday:'short',month:'short',day:'numeric'})
+function switchPage(home){
+ $('home').hidden=!home;$('calendar').hidden=home
+ $('homeTab').setAttribute('aria-pressed',home)
+ $('calTab').setAttribute('aria-pressed',!home)
+ window.scrollTo(0,0)
+}
+function viewDay(date){
+ day=new Date(date+'T12:00');switchPage(false);render()
+ if(innerWidth<=900)$('detail').scrollIntoView({block:'start'})
+}
+function dashboard(){
+ const now=new Date(),today=key(now),names=roster(),minute=now.getHours()*60+now.getMinutes()
+ const todayRows=items.filter(e=>e.date===today)
+ const plans=items.filter(e=>!e.status&&(e.date>today||e.date===today&&booking(e).b>minute))
+ .sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''))
+ const people=$('people'),up=$('upcoming'),next=$('nextFree')
+ for(const panel of [people,up,next])panel.replaceChildren()
+ $('homeDate').textContent=fmt(now,{weekday:'long',month:'long',day:'numeric'})
+ if(!names.length)add(people,'p','Add your first availability to start the family list.')
+ for(const name of names){
+  const entry=todayRows.find(e=>e.status&&who(e.name)===who(name))
+  const meeting=todayRows.find(e=>{
+   if(e.status)return false
+   const p=booking(e);return p.people.has(who(name))&&p.a<=minute&&minute<p.b
+  })
+  const row=add(people,'button','','personRow',()=>{day=new Date();edit(true,entry||{name})})
+  badge(row,name);add(row,'strong',name)
+  let text='No reply'
+  if(entry){
+   const t=entry.time?clockMinutes(entry.time):0
+   text=entry.status+(t>minute?' from '+pretty(t):'')
+   if(entry.status==='Busy'&&t>minute)text='Free until '+pretty(t)
+  }
+  if(meeting)text='Booked · '+meeting.title
+  add(row,'span',text,'push state')
+ }
+ if(!plans.length)add(up,'p','No upcoming plans yet.')
+ for(const e of plans.slice(0,5)){
+  const row=add(up,'button','','agenda',()=>viewDay(e.date))
+  row.style.borderLeftColor=color(e.name)
+  add(row,'strong',e.title)
+  add(row,'p',shortDate(e.date)+' · '+(e.time?pretty(clockMinutes(e.time))+' – '+pretty(booking(e).b):'All day'))
+  add(row,'span',e.name+(e.place?' · '+e.place:''),'state')
+ }
+ const last=new Date(now);last.setDate(last.getDate()+29)
+ const result=names.length?bestTimes(items,names,dateRange(today,key(last)),480,1320,60,now)[0]:null
+ add(next,'small',result?(result.free.length===names.length?'Everyone is free':'Best overlap · '+result.free.length+' of '+names.length):'Find a time')
+ if(result){
+  add(next,'h2',shortDate(result.date))
+  add(next,'strong',pretty(result.a)+' – '+pretty(result.b))
+  add(next,'p',result.free.join(' · '))
+ }else add(next,'h2','No shared hour yet')
+ add(next,'p','Next 30 days · 8 AM to 10 PM · 1 hour or more')
+ add(next,'button','Explore times →','',()=>{day=new Date();openFinder()})
+}
+let picked=new Set(),cursor
+function pickDates(){
+ picked.clear();cursor=new Date(day.getFullYear(),day.getMonth(),1)
+ drawPicker();$('picker').showModal()
+}
+function drawPicker(){
+ const grid=$('pickGrid'),y=cursor.getFullYear(),m=cursor.getMonth()
+ $('pickMonth').textContent=fmt(cursor,{month:'short',year:'numeric'})
+ grid.replaceChildren()
+ for(const s of ['Su','Mo','Tu','We','Th','Fr','Sa'])add(grid,'small',s)
+ for(let i=0;i<cursor.getDay();i++)add(grid,'span','')
+ for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
+  const date=key(new Date(y,m,i))
+  const btn=add(grid,'button',i,picked.has(date)?'active':'',()=>{
+   if(picked.has(date))picked.delete(date)
+   else if(picked.size<366)picked.add(date)
+   btn.classList.toggle('active',picked.has(date))
+   btn.setAttribute('aria-pressed',picked.has(date));countPicked()
+  })
+  btn.setAttribute('aria-label',shortDate(date));btn.setAttribute('aria-pressed',picked.has(date))
+ }
+ countPicked()
+}
+function countPicked(){
+ $('applyDates').disabled=!picked.size
+ $('applyDates').textContent=picked.size?'Continue · '+picked.size+(picked.size===1?' day':' days'):'Select dates'
+}
+$('pickPrev').onclick=()=>{cursor.setMonth(cursor.getMonth()-1);drawPicker()}
+$('pickNext').onclick=()=>{cursor.setMonth(cursor.getMonth()+1);drawPicker()}
+$('pickCancel').onclick=()=>$('picker').close()
+$('applyDates').onclick=()=>{$('picker').close();edit(true,{},[...picked].sort())}
+$('backDates').onclick=()=>{$('modal').close();drawPicker();$('picker').showModal()}
+$('homeTab').onclick=()=>{day=new Date();render();switchPage(true)}
+$('calTab').onclick=()=>switchPage(false)
+$('addTab').onclick=()=>{if(!$('home').hidden)day=new Date();edit(false)}
+$('findTab').onclick=()=>{if(!$('home').hidden)day=new Date();openFinder()}
+$('quickTab').onclick=$('quickHome').onclick=()=>{if(!$('home').hidden)day=new Date();pickDates()}
+$('quickCal').onclick=pickDates
+switchPage(true)
 function render(){
+ dashboard()
  const grid=$('grid'),panel=$('detail'),y=day.getFullYear(),m=day.getMonth()
  grid.replaceChildren();panel.replaceChildren()
+ $('colorKey').replaceChildren()
+ for(const name of roster()){
+  const chip=add($('colorKey'),'span',name)
+  chip.prepend(add(chip,'i',''));chip.firstChild.style.background=color(name)
+ }
  $('month').textContent=fmt(day,{month:'long',year:'numeric'})
  for(const s of 'Sun Mon Tue Wed Thu Fri Sat'.split(' '))add(grid,'small',s)
  const offset=new Date(y,m,1).getDay()
@@ -267,7 +434,7 @@ function render(){
   if(plans.length)add(cell,'em',(plans.length>1?'+'+(plans.length-1)+' · ':'')+plans[0].title)
   cell.setAttribute('aria-label',d.toDateString()+', '+plans.length+' plans, '+(entries.length-plans.length)+' availability updates')
   const dots=add(cell,'div','')
-  for(const e of entries.filter(e=>e.status))add(dots,'i','',e.status).title=e.name+' · '+e.status
+  for(const e of entries.filter(e=>e.status)){const dot=add(dots,'i','',e.status);dot.title=e.name+' · '+e.status;dot.style.background=color(e.name)}
  }
  const entries=items.filter(e=>e.date===key(day))
  add(panel,'b',fmt(day,{weekday:'long'}));add(panel,'h2',fmt(day,{month:'long',day:'numeric'}))
@@ -280,6 +447,7 @@ function render(){
  if(!plans.length)add(panel,'p','No plans yet.')
  for(const e of plans){
   const card=add(panel,'button',e.title,'card',()=>edit(false,e))
+  card.style.borderLeft='5px solid '+color(e.name)
   if(e.participants)add(card,'p','Going · '+e.participants)
   if(e.place){
    const link=add(panel,'a',e.place+' ↗','map')
@@ -294,6 +462,7 @@ function render(){
  if(!people.length)add(panel,'p','No one has shared availability yet.')
  for(const e of people){
   const card=add(panel,'button',e.name,'card row',()=>edit(true,e))
+  badge(card,e.name)
   const label=add(card,'span',e.status+(e.time?' from '+pretty(clockMinutes(e.time)):''),'push');label.prepend(add(card,'i','',e.status))
  }
 
@@ -303,6 +472,7 @@ let active=false
 let authVersion=0
 function lockCalendar(){
  $('finder').close();$('matches').replaceChildren();$('group').replaceChildren()
+ $('picker').close();picked.clear();$('people').replaceChildren();$('upcoming').replaceChildren();$('nextFree').replaceChildren();$('colorKey').replaceChildren();switchPage(true)
  active=false;version++;items=[]
  document.querySelector('main').hidden=true
  $('manage').hidden=true
@@ -354,6 +524,8 @@ async function manage(operation='list',address=''){
  finally{$('grant').disabled=false;$('newPass').value=''}
 }
 function start(){
+ $('home').insertBefore($('manage'),document.querySelector('.install'))
+ document.querySelector('header').append($('logout'))
  client.auth.onAuthStateChange((event,session)=>{
   const v=++authVersion
   $('logout').hidden=!session
@@ -407,12 +579,12 @@ async function api(data){
    if(batch.length<500)return rows
   }
  }
- const {remove,id,endDate,...fields}=data
+ const {remove,id,endDate,dates,...fields}=data
  fields.name=fields.name?.trim()
  let query
  if(remove)query=table().delete().eq('id',id)
  else if(fields.status){
-  const rows=dateRange(fields.date,endDate||fields.date).map(date=>({
+  const rows=(dates||dateRange(fields.date,endDate||fields.date)).map(date=>({
    date,name:fields.name,status:fields.status,time:fields.time,id:date+'/'+fields.name.toLowerCase()
   }))
   const {error}=await table().upsert(rows)
@@ -432,20 +604,23 @@ async function refresh(){
  if(v!==version)return
  $('error').textContent=''
  result.sort((a,b)=>(a.time||'').localeCompare(b.time||''))
- if(JSON.stringify(result)!==JSON.stringify(items)){items=result;render();if($('finder').open)suggest()}
+ if(JSON.stringify(result)!==JSON.stringify(items)){items=result;render();if($('finder').open)suggest()}else if(!$('home').hidden)dashboard()
  }catch{$('error').textContent='Calendar offline. Retrying…'}
 }
-function edit(av,e={}){
+function edit(av,e={},dates=null){
+ $('backDates').hidden=!dates
+ $('backDates').textContent=dates?'Edit dates · '+dates.map(shortDate).join(', '):''
+ $('date').parentElement.hidden=$('through').parentElement.hidden=!!dates
  $('heading').textContent=av?'Availability':e.id?'Edit plan':'Add plan'
  $('nameLabel').textContent=av?'Whose availability?':'Organizer'
  $('person').placeholder=av?'Your name or someone else’s':'Organizer’s name'
  $('names').replaceChildren()
  for(const name of new Set(items.flatMap(i=>[i.name,...(i.participants||'').split(',').map(n=>n.trim()).filter(n=>n&&n.length<=40)])))add($('names'),'option',name)
  $('person').value=e.name||(av?'':localStorage.familyName)||''
- $('date').value=key(day)
- $('date').disabled=$('person').disabled=!!(av&&e.id)
+ $('date').value=dates?dates[0]:key(day)
+ $('person').disabled=!!(av&&e.id);$('date').disabled=!!dates||$('person').disabled
  $('availability').hidden=!av
- $('through').disabled=$('since').disabled=!av
+ $('since').disabled=!av;$('through').disabled=!av||!!dates
  $('through').value=''
  $('through').min=key(day)
  $('date').onchange=()=>{$('through').min=$('date').value}
@@ -470,7 +645,7 @@ function edit(av,e={}){
  if(!name)throw Error('Enter a name.')
  const endDate=av&&$('through').value||date
  if(av&&!remove){
-  const days=dateRange(date,endDate)
+  const days=dates||dateRange(date,endDate)
   const count=items.filter(i=>i.status&&i.name.toLowerCase()===name.toLowerCase()&&days.includes(i.date)&&e.id!==i.id).length
   if(count&&!confirm('Replace '+count+' existing availability '+(count===1?'entry':'entries')+' for '+name+'?'))return
  }
@@ -482,7 +657,7 @@ function edit(av,e={}){
   const clashes=conflicts({id:e.id,name,date,time,end_time,participants:$('participants').value},latest)
   if(clashes.length)throw Error('Someone is already booked for '+clashes.map(p=>p.title).join(', ')+'. Change the time or attendees.')
  }
- await api(remove?{id:e.id,remove:true}:{id:e.id,name,date,status:av?status:null,title:$('title').value,time:av?$('since').value:$('time').value,...(av?{endDate}:{end_time}),participants:$('participants').value.trim(),place:$('place').value.trim(),notes:$('notes').value})
+ await api(remove?{id:e.id,remove:true}:{id:e.id,name,date,status:av?status:null,title:$('title').value,time:av?$('since').value:$('time').value,...(av?{endDate,dates}:{end_time}),participants:$('participants').value.trim(),place:$('place').value.trim(),notes:$('notes').value})
  if(!remove){day=new Date(date+'T12:00');if(!av&&!e.id&&!e.name)localStorage.familyName=name}
  $('modal').close();render();await refresh()
  }catch(err){$('warning').textContent=err.message}
