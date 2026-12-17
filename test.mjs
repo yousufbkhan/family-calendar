@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {once} from 'node:events'
-import {mkdtempSync,unlinkSync,rmdirSync} from 'node:fs'
+import {readFileSync,mkdtempSync,unlinkSync,rmdirSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
@@ -35,6 +35,26 @@ assert.equal((await api()).find(e=>e.id===plan.id).title,'Lunch')
 assert.equal((await api()).find(e=>e.id===free.id).status,'Free')
 for(const e of [plan,free])await api({id:e.id,remove:true})
 assert.deepEqual(await api(),[])
+await api({...person,status:'Busy',time:'18:00',endDate:'2026-12-19'})
+assert.equal((await api()).length,3)
+await api({...person,status:'Free',time:'12:30'})
+assert.equal((await api()).filter(e=>e.time==='18:00').length,2)
+const js=readFileSync('index.html','utf8').split('<script>')[1]
+const {bestTimes,dateRange}=new Function(js.slice(js.indexOf('const key='),js.indexOf('function suggest()'))+';return {bestTimes,dateRange}')()
+const dates=dateRange('2028-02-28','2028-03-01')
+assert.equal(dates.length,3)
+assert.throws(()=>dateRange(dates[1],dates[0]))
+const rows=[
+ {name:'A',date:dates[0],status:'Free',time:'17:30'},
+ {name:'B',date:dates[0],status:'Busy',time:'18:30'},
+ {name:'C',date:dates[0],status:'Maybe'},
+ ...['A','B','C'].map(name=>({name,date:dates[1],status:'Free'})),
+ {name:'B',date:dates[2],status:'Busy'}
+]
+const times=(duration,names=['A','B','C'])=>bestTimes(rows,names,dates,480,1320,duration,new Date(2027,0,1))
+assert.deepEqual(times(60).map(r=>[r.date,r.free.length,r.a,r.b]),[[dates[1],3,480,1320],[dates[0],2,1050,1110]])
+assert.equal(times(61).length,1)
+assert.equal(times(60,['A','B','C','D']).length,1)
 console.log('Passed')
 }finally{
  await new Promise(resolve=>server.close(resolve))

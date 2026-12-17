@@ -36,7 +36,7 @@ export const server=createServer(async(req,res)=>{
       body+=chunk
       if(body.length>8192)return send(413,'Entry too large')
     }
-    const {id,date,name,title,time,notes,place="",participants="",status,remove}=JSON.parse(body)
+    const {id,date,name,title,time="",endDate=date,notes,place="",participants="",status,remove}=JSON.parse(body)
     if(remove){
       db.prepare('DELETE FROM entries WHERE id=?').run(id)
       return send(200,true)
@@ -45,7 +45,19 @@ export const server=createServer(async(req,res)=>{
     let item
     if(status){
       if(!['Free','Maybe','Busy'].includes(status))return send(400,'Invalid status')
-      item={id:date+'/'+name.trim().toLowerCase(),name:name.trim(),date,status}
+      if(!dateOK(endDate)||endDate<date||Date.parse(endDate)-Date.parse(date)>365*86400000||
+        !(time===''||/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(time)))return send(400,'Invalid availability range or time')
+      const save=db.prepare('INSERT OR REPLACE INTO entries VALUES(?,?)')
+      db.exec('BEGIN')
+      try{
+        for(let t=Date.parse(date);t<=Date.parse(endDate);t+=86400000){
+          const d=new Date(t).toISOString().slice(0,10)
+          item={id:d+'/'+name.trim().toLowerCase(),name:name.trim(),date:d,status,time}
+          save.run(item.id,JSON.stringify(item))
+        }
+        db.exec('COMMIT')
+      }catch(err){db.exec('ROLLBACK');throw err}
+      return send(200,item)
     }else{
       if(typeof participants!=="string"||participants.length>500||typeof place!=="string"||place.length>200||!valid(title,90)||typeof notes!=='string'||notes.length>500||
         !(time===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(time)))return send(400,'Check plan details')

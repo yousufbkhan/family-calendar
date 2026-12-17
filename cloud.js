@@ -2,6 +2,7 @@ const client=window.supabase.createClient('PROJECT_URL','PUBLIC_KEY',{auth:{stor
 let active=false
 let authVersion=0
 function lockCalendar(){
+ $('finder').close();$('matches').replaceChildren();$('group').replaceChildren()
  active=false;version++;items=[]
  document.querySelector('main').hidden=true
  $('manage').hidden=true
@@ -103,11 +104,18 @@ async function api(data){
    if(batch.length<500)return rows
   }
  }
- const {remove,id,...fields}=data
+ const {remove,id,endDate,...fields}=data
  fields.name=fields.name?.trim()
  let query
  if(remove)query=table().delete().eq('id',id)
- else if(fields.status)query=table().upsert({...fields,id:fields.date+'/'+fields.name.toLowerCase()})
+ else if(fields.status){
+  const rows=dateRange(fields.date,endDate||fields.date).map(date=>({
+   date,name:fields.name,status:fields.status,time:fields.time,id:date+'/'+fields.name.toLowerCase()
+  }))
+  const {error}=await table().upsert(rows)
+  if(error)throw error
+  return
+ }
  else if(id)query=table().update(fields).eq('id',id)
  else query=table().insert({...fields,id:crypto.randomUUID()})
  const {error}=await query.select('id').single()

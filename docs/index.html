@@ -56,6 +56,20 @@ input,textarea{font-size:16px;min-width:0;max-width:100%}
  .quick{gap:5px}
  .quick button{font-size:15px}
 }
+
+#finder{width:min(96vw,520px);max-height:92dvh;overflow:auto}
+#group{display:flex;flex-wrap:wrap;gap:6px}
+#group label{display:flex;align-items:center;gap:6px;min-height:44px;border:1px solid #dae0e4;border-radius:12px;margin:0;padding:8px;overflow-wrap:anywhere}
+#group input{width:19px;height:19px;min-height:0;margin:0;accent-color:#285dcc}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pair label{margin:6px 0;min-width:0}
+select{display:block;width:100%;font:inherit;padding:10px;border-radius:10px;background:white;color:inherit;border:1px solid #dae0e4;min-height:44px}
+.linkText{color:#2452aa}
+#finder .card{font-size:17px}
+#finder p,#availability p{margin:8px 0;line-height:1.4}
+#availability p{font-size:15px}
+#availability label{margin:8px 0}
+#find{color:#2452aa;margin-top:12px;min-height:44px}
 </style>
 <header><h1>Our family calendar</h1>
 <svg viewBox="0 0 400 130" aria-hidden="true">
@@ -69,11 +83,24 @@ input,textarea{font-size:16px;min-width:0;max-width:100%}
 <main hidden><section><nav><h2 id="month"></h2><button class="push" id="today">Today</button><button id="prev" aria-label="Previous month">❮</button><button id="next" aria-label="Next month">❯</button></nav>
 <div id="grid"></div><div class="legend"><span class="planKey">Plans</span><span><i></i>Free</span><span><i class="Maybe"></i>Maybe</span><span><i class="Busy"></i>Busy</span></div></section>
 <aside id="detail"></aside></main>
+<dialog id="finder" aria-labelledby="findHeading">
+<div class="row"><h2 id="findHeading">Find a time</h2><button id="finderClose" class="push">Done</button></div>
+<p>Choose who’s coming. Only confirmed availability counts. Names come from calendar entries, not logins.</p>
+<div id="group"></div>
+<div class="pair"><label>From<input type="date" id="fromDay"></label><label>Through<input type="date" id="toDay"></label></div>
+<div class="pair"><label>Earliest start<input type="time" id="earliest" value="08:00"></label><label>Finish by<input type="time" id="latest" value="22:00"></label></div>
+<label>Time needed<select id="minutes"><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option></select></label>
+<h3>Best days</h3><p>Everyone first, then a majority. Plans are shown for reference. Tap a day to start a plan.</p>
+<div id="matches" aria-live="polite"></div></dialog>
 <dialog id="modal"><form id="form"><div class="row"><h2 id="heading"></h2><button class="push" type="button" id="close" aria-label="Close">×</button></div>
 <label><span id="nameLabel">Your name</span><input id="person" maxlength="40" required list="names"></label><datalist id="names"></datalist>
 <label>Date<input id="date" type="date" required></label>
 <div id="fields"><label>Plan<input id="title" maxlength="90" placeholder="Family dinner"></label><label>Start time (optional)<input id="time" type="time"></label><label>Who’s going? (optional)<input id="participants" maxlength="500" placeholder="Sam, Alex, Grandma"></label><label>Location (optional)<input id="place" maxlength="200" placeholder="Restaurant, venue or address"></label><label>Notes<textarea id="notes" maxlength="500"></textarea></label></div>
-<div class="row" id="choices"></div><p id="warning" role="alert"></p>
+<div id="availability">
+<label>Through (optional, inclusive)<input type="date" id="through"></label>
+<div class="row" id="choices"></div>
+<label>Starting at (optional)<input type="time" id="since"></label>
+<p id="meaning"></p></div><p id="warning" role="alert"></p>
 <div class="row"><button type="button" id="del">Remove</button><button class="primary push" id="save">Save</button></div></form></dialog>
 <form id="login" style="max-width:390px;margin:30px auto;background:white;padding:28px;border-radius:20px">
 <h2>Family sign in</h2>
@@ -118,6 +145,92 @@ function add(parent,tag,text,cls='',click){
  if(click)el.onclick=click
  parent.append(el);return el
 }
+const clockMinutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5))
+const hhmm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
+const pretty=n=>n===1440?'midnight':(Math.floor(n/60)%12||12)+':'+hhmm(n).slice(3)+(n<720?' AM':' PM')
+function dateRange(first,last){
+ if(!first||!last||last<first)throw Error('Choose an end date on or after the start.')
+ const dates=[]
+ for(let d=new Date(first+'T12:00');key(d)<=last;d.setDate(d.getDate()+1)){
+  if(dates.length>=366)throw Error('Choose up to 366 days at a time.')
+  dates.push(key(d))
+ }
+ return dates
+}
+function bestTimes(rows,names,dates,from,until,duration,now=new Date()){
+ const byDay=new Map()
+ for(const r of rows)if(r.status){
+  if(!byDay.has(r.date))byDay.set(r.date,new Map())
+  byDay.get(r.date).set(r.name.trim().toLowerCase(),r)
+ }
+ const results=[]
+ for(const date of dates){
+  if(date<key(now))continue
+  const start=date===key(now)?Math.max(from,now.getHours()*60+now.getMinutes()+(now.getSeconds()?1:0)):from
+  const slots=names.map(name=>{
+   const r=byDay.get(date)?.get(name.toLowerCase())
+   if(!r||r.status==='Maybe')return {name,unknown:true}
+   const t=r.time?clockMinutes(r.time):0
+   return {name,a:r.status==='Free'?t:0,b:r.status==='Busy'?t:1440}
+  })
+  let best
+  for(const a of new Set([start,...slots.filter(s=>s.a>start).map(s=>s.a)])){
+   if(a+duration>until)continue
+   const free=slots.filter(s=>s.a<=a&&s.b>=a+duration)
+   if(free.length<=names.length/2)continue
+   const b=Math.min(until,...free.map(s=>s.b))
+   if(!best||free.length>best.free.length||(free.length===best.free.length&&b-a>best.b-best.a)){
+    best={date,a,b,free:free.map(s=>s.name),unknown:slots.filter(s=>s.unknown).map(s=>s.name),busy:slots.filter(s=>!s.unknown&&!free.includes(s)).map(s=>s.name)}
+   }
+  }
+  if(best)results.push(best)
+ }
+ return results.sort((a,b)=>b.free.length-a.free.length||a.date.localeCompare(b.date))
+}
+function suggest(){
+ const out=$('matches');out.replaceChildren()
+ try{
+  const names=[...$('group').querySelectorAll('input:checked')].map(i=>i.value)
+  if(!names.length)throw Error('Select people or add availability first.')
+  const dates=dateRange($('fromDay').value,$('toDay').value)
+  const from=clockMinutes($('earliest').value),until=clockMinutes($('latest').value)||1440
+  const duration=Number($('minutes').value)
+  if(!$('earliest').value||!$('latest').value||until-from<duration)throw Error('Choose a time window long enough for your plan.')
+  const results=bestTimes(items,names,dates,from,until,duration)
+  if(!results.length)add(out,'p','No majority found. Try a wider time window or add more availability.')
+  for(const r of results){
+   const card=add(out,'button',fmt(new Date(r.date+'T12:00'),{weekday:'short',month:'short',day:'numeric'})+' · '+r.free.length+'/'+names.length+' free','card',()=>{
+    $('finder').close();day=new Date(r.date+'T12:00');render()
+    edit(false,{time:hhmm(r.a),participants:r.free.join(', ').length<=500?r.free.join(', '):''})
+   })
+   add(card,'p',pretty(r.a)+' – '+pretty(r.b))
+   add(card,'p','Free · '+r.free.join(', '))
+   if(r.busy.length)add(card,'p','Unavailable · '+r.busy.join(', '))
+   if(r.unknown.length)add(card,'p','Maybe or no reply · '+r.unknown.join(', '))
+   const plans=items.filter(e=>!e.status&&e.date===r.date)
+   if(plans.length)add(card,'p','Already planned · '+plans.map(e=>e.title).join(', '))
+   add(card,'p','Add plan →','linkText')
+  }
+ }catch(err){add(out,'p',err.message)}
+}
+function openFinder(){
+ const first=new Date(Math.max(Date.now(),day.getTime()))
+ $('fromDay').value=key(first)
+ first.setDate(first.getDate()+29);$('toDay').value=key(first)
+ $('group').replaceChildren()
+ const names=new Map()
+ for(const e of items)for(const raw of [e.name,...(e.participants||'').split(',')]){
+  const name=raw.trim()
+  if(name&&name.length<=40)names.set(name.toLowerCase(),name)
+ }
+ for(const name of [...names.values()].sort()){
+  const label=add($('group'),'label',name)
+  const box=document.createElement('input');box.type='checkbox';box.checked=true;box.value=name;label.prepend(box)
+ }
+ $('finder').showModal();$('finder').scrollTop=0;suggest()
+}
+$('finder').onchange=suggest
+$('finderClose').onclick=()=>$('finder').close()
 function render(){
  const grid=$('grid'),panel=$('detail'),y=day.getFullYear(),m=day.getMonth()
  grid.replaceChildren();panel.replaceChildren()
@@ -140,6 +253,7 @@ function render(){
  const actions=add(panel,'div','','row quick')
  add(actions,'button','＋ Add plan','primary',()=>edit(false))
  add(actions,'button','Set availability','',()=>edit(true))
+ add(panel,'button','Find a time','wide',openFinder).id='find'
  add(panel,'h3','Plans')
  const plans=entries.filter(e=>!e.status)
  if(!plans.length)add(panel,'p','No plans yet.')
@@ -159,7 +273,7 @@ function render(){
  if(!people.length)add(panel,'p','No one has shared availability yet.')
  for(const e of people){
   const card=add(panel,'button',e.name,'card row',()=>edit(true,e))
-  const label=add(card,'span',e.status,'push');label.prepend(add(card,'i','',e.status))
+  const label=add(card,'span',e.status+(e.time?' from '+pretty(clockMinutes(e.time)):''),'push');label.prepend(add(card,'i','',e.status))
  }
 
 }
@@ -167,6 +281,7 @@ const client=window.supabase.createClient('https://ngoxxlzixvbovomyotww.supabase
 let active=false
 let authVersion=0
 function lockCalendar(){
+ $('finder').close();$('matches').replaceChildren();$('group').replaceChildren()
  active=false;version++;items=[]
  document.querySelector('main').hidden=true
  $('manage').hidden=true
@@ -268,11 +383,18 @@ async function api(data){
    if(batch.length<500)return rows
   }
  }
- const {remove,id,...fields}=data
+ const {remove,id,endDate,...fields}=data
  fields.name=fields.name?.trim()
  let query
  if(remove)query=table().delete().eq('id',id)
- else if(fields.status)query=table().upsert({...fields,id:fields.date+'/'+fields.name.toLowerCase()})
+ else if(fields.status){
+  const rows=dateRange(fields.date,endDate||fields.date).map(date=>({
+   date,name:fields.name,status:fields.status,time:fields.time,id:date+'/'+fields.name.toLowerCase()
+  }))
+  const {error}=await table().upsert(rows)
+  if(error)throw error
+  return
+ }
  else if(id)query=table().update(fields).eq('id',id)
  else query=table().insert({...fields,id:crypto.randomUUID()})
  const {error}=await query.select('id').single()
@@ -286,7 +408,7 @@ async function refresh(){
  if(v!==version)return
  $('error').textContent=''
  result.sort((a,b)=>(a.time||'').localeCompare(b.time||''))
- if(JSON.stringify(result)!==JSON.stringify(items)){items=result;render()}
+ if(JSON.stringify(result)!==JSON.stringify(items)){items=result;render();if($('finder').open)suggest()}
  }catch{$('error').textContent='Calendar offline. Retrying…'}
 }
 function edit(av,e={}){
@@ -298,11 +420,18 @@ function edit(av,e={}){
  $('person').value=e.name||(av?'':localStorage.familyName)||''
  $('date').value=key(day)
  $('date').disabled=$('person').disabled=!!(av&&e.id)
+ $('availability').hidden=!av
+ $('through').disabled=$('since').disabled=!av
+ $('through').value=''
+ $('through').min=key(day)
+ $('date').onchange=()=>{$('through').min=$('date').value}
+ $('since').value=av?e.time||'':''
  $('fields').hidden=av;$('title').required=!av
  for(const k of ['title','time','place','participants','notes'])$(k).value=e[k]||''
  $('warning').textContent='';$('del').hidden=!e.id
  let status=e.status||'Free'
  function choices(){
+ $('meaning').textContent=status==='Busy'?'With a start time, you’re free before then and busy afterward. Leave blank for busy all day.':status==='Free'?'Free from this time until midnight. Leave blank for free all day.':'Maybe doesn’t count as confirmed availability.'
  $('choices').replaceChildren()
  if(av)for(const s of ['Free','Maybe','Busy']){
  const btn=add($('choices'),'button',s,status===s?'active':'',()=>{status=s;choices()})
@@ -314,7 +443,14 @@ function edit(av,e={}){
  $('save').disabled=$('del').disabled=true
  try{
  const name=$('person').value.trim(),date=$('date').value
- await api(remove?{id:e.id,remove:true}:{id:e.id,name,date,status:av?status:null,title:$('title').value,time:$('time').value,participants:$('participants').value.trim(),place:$('place').value.trim(),notes:$('notes').value})
+ if(!name)throw Error('Enter a name.')
+ const endDate=av&&$('through').value||date
+ if(av&&!remove){
+  const days=dateRange(date,endDate)
+  const count=items.filter(i=>i.status&&i.name.toLowerCase()===name.toLowerCase()&&days.includes(i.date)&&e.id!==i.id).length
+  if(count&&!confirm('Replace '+count+' existing availability '+(count===1?'entry':'entries')+' for '+name+'?'))return
+ }
+ await api(remove?{id:e.id,remove:true}:{id:e.id,name,date,status:av?status:null,title:$('title').value,time:av?$('since').value:$('time').value,...(av?{endDate}:{}),participants:$('participants').value.trim(),place:$('place').value.trim(),notes:$('notes').value})
  if(!remove){day=new Date(date+'T12:00');if(!av&&!e.id)localStorage.familyName=name}
  $('modal').close();render();await refresh()
  }catch(err){$('warning').textContent=err.message}
