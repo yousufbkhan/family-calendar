@@ -1,11 +1,62 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Our family calendar</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1280px;padding:0 4% 40px;background:#faf8f2;color:#20384b;font:15px system-ui}header,nav,.row{display:flex;align-items:center;gap:10px}header{height:138px;position:relative;overflow:hidden}h1,h2{font:normal 36px Georgia;margin:0;letter-spacing:-1px}h1{font-size:clamp(30px,4vw,48px)}svg{position:absolute;right:0;bottom:0;width:36%;max-height:125px}main{display:grid;grid-template-columns:1fr 320px;background:white;border:1px solid #dedfd8;border-radius:22px;overflow:hidden}section,aside,dialog{padding:26px}aside{background:#f1f5f9;border-left:1px solid #dfe5eb}button,input,textarea{font:inherit;color:inherit;border:1px solid #dae0e4;background:white;border-radius:10px;padding:10px 14px}button{cursor:pointer;font-weight:550;font-size:14px}button:hover{filter:brightness(.95)}.push{margin-left:auto}.primary,.active{background:#285dcc;color:white;border-color:transparent}#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:24px 0 18px}small,b{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#617387}#grid small{text-align:center;padding-bottom:14px}.day{border-radius:0;border-width:1px 0 0;min-height:88px;text-align:left;padding:7px;display:block;align-content:start;overflow:hidden}.day span{display:inline-block;padding:5px;text-align:center;width:30px;border-radius:50%}.today span{background:#285dcc;color:white}.other{color:#99a4af;background:#fafbfc}.selected{box-shadow:inset 0 0 0 2px #4174df;border-radius:11px;background:#edf4ff}i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#299571;margin-right:4px}.Busy{background:#df7165}.Maybe{background:#eca733}em{display:block;font:12px system-ui;color:#254fa0;background:#dfebff;padding:3px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.legend{font-size:13px;display:flex;gap:16px}aside h2{margin:7px 0 26px;font-size:30px}h3{font-size:16px;margin:25px 0 12px}p{color:#617387;font-size:14px;line-height:1.6}.wide,.card{width:100%;margin:5px 0}.card{text-align:left;overflow-wrap:anywhere;padding:14px}.card p{margin:5px 0 0;white-space:pre-wrap}dialog{width:min(420px,94vw);border:none;border-radius:20px;color:inherit}dialog::backdrop{background:#10223566}label{display:block;margin:16px 0;font-size:14px}input,textarea{display:block;width:100%;margin-top:6px}#del{color:#b33}#error{color:#b33}
 @media(max-width:900px){main{display:block}aside{border:0}section,aside{padding:16px}.day{min-height:65px;padding:3px}header{height:96px}h2{font-size:25px}nav{gap:4px}nav button{padding:8px}svg{width:28%}}
 @media(max-width:550px){svg{width:20%}body{padding:0 2% 20px}section{padding:12px 8px}.day{font-size:13px}.day em{font-size:0;height:5px;padding:0;background:#6696ee}#grid small{font-size:10px}.day i{width:6px;height:6px;margin-right:2px}}
-.map{display:block;overflow-wrap:anywhere;color:#2452aa;margin:0 8px 15px;font-size:14px;padding:5px} [hidden]{display:none!important}</style>
+.map{display:block;overflow-wrap:anywhere;color:#2452aa;margin:0 8px 15px;font-size:14px;padding:5px} [hidden]{display:none!important}
+.quick button{flex:1;padding:10px 5px;min-height:46px}
+.planKey{display:none}
+button,.map{touch-action:manipulation}
+input,textarea{font-size:16px;min-width:0;max-width:100%}
+@media(max-width:900px){
+ body{padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));font-size:16px}
+ header{height:76px}
+ h1{font-size:clamp(25px,7.5vw,34px)}
+ header svg{width:23%}
+ #logout{position:absolute;right:max(12px,env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top));border:0;background:transparent;color:#2855aa;font-size:15px;padding:6px}
+ body:has(#logout:not([hidden])) header svg{display:none}
+ main{border-radius:17px}
+ section{padding:10px 5px 14px}
+ nav{gap:4px;padding:0 4px}
+ nav h2{font-size:clamp(20px,5.8vw,27px);letter-spacing:-.7px}
+ button,input,textarea,.map{font-size:16px;min-height:44px}
+ nav button,#close{min-width:44px;padding:5px}
+ #today{border:0;color:#285dcc;font-size:15px}
+ #grid{margin:14px 0 12px}
+ #grid small{font-size:12px;letter-spacing:0;padding-bottom:9px}
+ .day{font-size:16px;min-height:54px;padding:2px 0;text-align:center;vertical-align:top}
+ .day span{width:32px;line-height:22px}
+ .day em{margin:1px auto;width:22px;height:4px;font-size:0;padding:0;background:#386bd6}
+ .day div{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin:3px 0}
+ .day i{width:6px;height:6px;margin:0}
+ .legend{justify-content:center;gap:clamp(8px,3vw,18px);font-size:14px}
+ .planKey{display:inline}
+ .planKey:before{content:'';display:inline-block;background:#386bd6;width:14px;height:4px;border-radius:4px;vertical-align:middle;margin-right:4px}
+ aside{padding:18px 15px;scroll-margin-top:8px}
+ aside h2{font-size:29px;margin:3px 0 14px}
+ aside h3{font-size:19px;margin:20px 0 6px}
+ .card{font-size:17px;line-height:1.4}
+ p,.card p,label{font-size:16px}
+ .map{display:flex;align-items:center;margin:0 0 8px;line-height:1.45}
+ dialog{padding:18px;width:min(96vw,460px);max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}
+ body:has(dialog[open]){overflow:hidden}
+ dialog h2{font-size:26px}
+ label{margin:12px 0}
+ #choices button{flex:1;padding:8px}
+ #save{min-width:110px}
+ #login{padding:22px!important}
+}
+@media(max-width:359px){
+ body{padding-inline:3px}
+ section{padding-inline:1px}
+ nav{gap:1px}
+ nav h2{font-size:19px}
+ .quick{gap:5px}
+ .quick button{font-size:15px}
+}
+</style>
 <header><h1>Our family calendar</h1>
 <svg viewBox="0 0 400 130" aria-hidden="true">
 <g stroke="#efab36" stroke-width="5" stroke-linecap="round"><circle cx="246" cy="82" r="39" fill="#ffd569" stroke="none"/><path d="M246 28v-15m-28 22-9-15m-10 34-16-9m109 10 16-10m-35-10 10-16"/></g>
@@ -16,7 +67,7 @@
 </svg></header>
 <div id="error" role="alert"></div>
 <main hidden><section><nav><h2 id="month"></h2><button class="push" id="today">Today</button><button id="prev" aria-label="Previous month">❮</button><button id="next" aria-label="Next month">❯</button></nav>
-<div id="grid"></div><div class="legend"><span><i></i>Free</span><span><i class="Maybe"></i>Maybe</span><span><i class="Busy"></i>Busy</span></div></section>
+<div id="grid"></div><div class="legend"><span class="planKey">Plans</span><span><i></i>Free</span><span><i class="Maybe"></i>Maybe</span><span><i class="Busy"></i>Busy</span></div></section>
 <aside id="detail"></aside></main>
 <dialog id="modal"><form id="form"><div class="row"><h2 id="heading"></h2><button class="push" type="button" id="close" aria-label="Close">×</button></div>
 <label>Your name<input id="person" maxlength="40" required list="names"></label><datalist id="names"></datalist>
@@ -52,16 +103,20 @@ function render(){
  const offset=new Date(y,m,1).getDay()
  for(let n=1-offset;n<=Math.ceil((offset+new Date(y,m+1,0).getDate())/7)*7-offset;n++){
   const d=new Date(y,m,n),k=key(d),selected=k===key(day)
-  const cell=add(grid,'button','','day'+(selected?' selected':'')+(k===key(new Date())?' today':'')+(m!==d.getMonth()?' other':''),()=>{day=d;render();if(innerWidth<=550)panel.scrollIntoView({behavior:'smooth'})})
+  const cell=add(grid,'button','','day'+(selected?' selected':'')+(k===key(new Date())?' today':'')+(m!==d.getMonth()?' other':''),()=>{day=d;render();if(innerWidth<=550 && panel.getBoundingClientRect().top>innerHeight-180)panel.scrollIntoView({block:'start'})})
   cell.setAttribute('aria-label',d.toDateString());cell.setAttribute('aria-pressed',selected)
   add(cell,'span',d.getDate())
   const entries=items.filter(e=>e.date===k),plans=entries.filter(e=>!e.status)
   if(plans.length)add(cell,'em',(plans.length>1?'+'+(plans.length-1)+' · ':'')+plans[0].title)
+  cell.setAttribute('aria-label',d.toDateString()+', '+plans.length+' plans, '+(entries.length-plans.length)+' availability updates')
   const dots=add(cell,'div','')
   for(const e of entries.filter(e=>e.status))add(dots,'i','',e.status).title=e.name+' · '+e.status
  }
  const entries=items.filter(e=>e.date===key(day))
  add(panel,'b',fmt(day,{weekday:'long'}));add(panel,'h2',fmt(day,{month:'long',day:'numeric'}))
+ const actions=add(panel,'div','','row quick')
+ add(actions,'button','＋ Add plan','primary',()=>edit(false))
+ add(actions,'button','Set availability','',()=>edit(true))
  add(panel,'h3','Plans')
  const plans=entries.filter(e=>!e.status)
  if(!plans.length)add(panel,'p','No plans yet.')
@@ -72,9 +127,9 @@ function render(){
    link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.place)
    link.target='_blank';link.rel='noopener noreferrer'
   }
-  add(card,'p',(e.time||'All day')+' · '+e.name+(e.notes?'\n'+e.notes:''))
+  add(card,'p',(e.time?new Date(e.date+'T'+e.time).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'All day')+' · '+e.name+(e.notes?'\n'+e.notes:''))
  }
- add(panel,'button','＋ Add plan','primary wide',()=>edit(false))
+
  add(panel,'h3','Availability')
  const people=entries.filter(e=>e.status)
  if(!people.length)add(panel,'p','No one has shared availability yet.')
@@ -82,7 +137,7 @@ function render(){
   const card=add(panel,'button',e.name,'card row',()=>edit(true,e))
   const label=add(card,'span',e.status,'push');label.prepend(add(card,'i','',e.status))
  }
- add(panel,'button','Set availability','wide',()=>edit(true))
+
 }
 const client=window.supabase.createClient('https://ngoxxlzixvbovomyotww.supabase.co','sb_publishable_THoIZaAMh2t4Vsv3TdMImQ_Mrjs6I5D',{auth:{storageKey:'fcal-session',detectSessionInUrl:false}})
 let active=false
