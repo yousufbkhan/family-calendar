@@ -20,6 +20,3 @@ create policy family_only on public.family_entries to authenticated
  using ((auth.jwt()->'app_metadata'->>'family')='member')
  with check ((auth.jwt()->'app_metadata'->>'family')='member');
 commit;
--- After creating each account in Authentication, run separately with the actual address:
--- update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}') || '{"family":"member"}'::jsonb where email='REPLACE_ME';
-

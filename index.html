@@ -70,9 +70,9 @@ input,textarea{font-size:16px;min-width:0;max-width:100%}
 <div id="grid"></div><div class="legend"><span class="planKey">Plans</span><span><i></i>Free</span><span><i class="Maybe"></i>Maybe</span><span><i class="Busy"></i>Busy</span></div></section>
 <aside id="detail"></aside></main>
 <dialog id="modal"><form id="form"><div class="row"><h2 id="heading"></h2><button class="push" type="button" id="close" aria-label="Close">×</button></div>
-<label>Your name<input id="person" maxlength="40" required list="names"></label><datalist id="names"></datalist>
+<label><span id="nameLabel">Your name</span><input id="person" maxlength="40" required list="names"></label><datalist id="names"></datalist>
 <label>Date<input id="date" type="date" required></label>
-<div id="fields"><label>Plan<input id="title" maxlength="90" placeholder="Family dinner"></label><label>Start time (optional)<input id="time" type="time"></label><label>Location (optional)<input id="place" maxlength="200" placeholder="Restaurant, venue or address"></label><label>Notes<textarea id="notes" maxlength="500"></textarea></label></div>
+<div id="fields"><label>Plan<input id="title" maxlength="90" placeholder="Family dinner"></label><label>Start time (optional)<input id="time" type="time"></label><label>Who’s going? (optional)<input id="participants" maxlength="500" placeholder="Sam, Alex, Grandma"></label><label>Location (optional)<input id="place" maxlength="200" placeholder="Restaurant, venue or address"></label><label>Notes<textarea id="notes" maxlength="500"></textarea></label></div>
 <div class="row" id="choices"></div><p id="warning" role="alert"></p>
 <div class="row"><button type="button" id="del">Remove</button><button class="primary push" id="save">Save</button></div></form></dialog>
 <script>
@@ -113,6 +113,7 @@ function render(){
  if(!plans.length)add(panel,'p','No plans yet.')
  for(const e of plans){
   const card=add(panel,'button',e.title,'card',()=>edit(false,e))
+  if(e.participants)add(card,'p','Going · '+e.participants)
   if(e.place){
    const link=add(panel,'a',e.place+' ↗','map')
    link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.place)
@@ -148,13 +149,15 @@ async function refresh(){
 }
 function edit(av,e={}){
  $('heading').textContent=av?'Availability':e.id?'Edit plan':'Add plan'
+ $('nameLabel').textContent=av?'Whose availability?':'Organizer'
+ $('person').placeholder=av?'Your name or someone else’s':'Organizer’s name'
  $('names').replaceChildren()
- for(const name of new Set(items.map(i=>i.name)))add($('names'),'option',name)
- $('person').value=e.name||localStorage.familyName||''
+ for(const name of new Set(items.flatMap(i=>[i.name,...(i.participants||'').split(',').map(n=>n.trim()).filter(n=>n&&n.length<=40)])))add($('names'),'option',name)
+ $('person').value=e.name||(av?'':localStorage.familyName)||''
  $('date').value=key(day)
  $('date').disabled=$('person').disabled=!!(av&&e.id)
  $('fields').hidden=av;$('title').required=!av
- for(const k of ['title','time','place','notes'])$(k).value=e[k]||''
+ for(const k of ['title','time','place','participants','notes'])$(k).value=e[k]||''
  $('warning').textContent='';$('del').hidden=!e.id
  let status=e.status||'Free'
  function choices(){
@@ -169,8 +172,8 @@ function edit(av,e={}){
  $('save').disabled=$('del').disabled=true
  try{
  const name=$('person').value.trim(),date=$('date').value
- await api(remove?{id:e.id,remove:true}:{id:e.id,name,date,status:av?status:null,title:$('title').value,time:$('time').value,place:$('place').value.trim(),notes:$('notes').value})
- if(!remove){day=new Date(date+'T12:00');if(!e.id)localStorage.familyName=name}
+ await api(remove?{id:e.id,remove:true}:{id:e.id,name,date,status:av?status:null,title:$('title').value,time:$('time').value,participants:$('participants').value.trim(),place:$('place').value.trim(),notes:$('notes').value})
+ if(!remove){day=new Date(date+'T12:00');if(!av&&!e.id)localStorage.familyName=name}
  $('modal').close();render();await refresh()
  }catch(err){$('warning').textContent=err.message}
  finally{$('save').disabled=$('del').disabled=false}

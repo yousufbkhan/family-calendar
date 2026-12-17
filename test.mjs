@@ -22,10 +22,11 @@ async function api(data){
  return r.json()
 }
 const person={date:'2026-12-17',name:'Alex'}
-const plan=await api({...person,place:'Cafe & Grill',title:'Dinner',notes:'',time:'18:00'})
+const plan=await api({...person,participants:'Sam, Alex',place:'Cafe & Grill',title:'Dinner',notes:'',time:'18:00'})
 await api({...plan,title:'Lunch',time:'12:00'})
 await api({...person,status:'Busy'})
 assert.equal((await api()).find(e=>e.id===plan.id).place,'Cafe & Grill')
+assert.equal((await api()).find(e=>e.id===plan.id).participants,'Sam, Alex')
 const free=await api({...person,status:'Free'})
 const db=new DatabaseSync(process.env.DB)
 assert.equal(db.prepare('SELECT count(*) AS n FROM entries').get().n,2)

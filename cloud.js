@@ -1,19 +1,82 @@
 const client=window.supabase.createClient('PROJECT_URL','PUBLIC_KEY',{auth:{storageKey:'fcal-session',detectSessionInUrl:false}})
 let active=false
+let authVersion=0
+function lockCalendar(){
+ active=false;version++;items=[]
+ document.querySelector('main').hidden=true
+ $('manage').hidden=true
+ $('family').close();$('familyForm').reset();$('members').replaceChildren()
+ $('modal').close();$('form').reset()
+ $('detail').replaceChildren();$('grid').replaceChildren();$('names').replaceChildren()
+}
+async function checkAccess(v){
+ const {data,error}=await client.from('family_access').select('is_owner').maybeSingle()
+ if(v!==authVersion)return
+ if(!data){
+  lockCalendar();$('login').hidden=false
+  $('message').textContent=error?'Unable to check access. Please try again.':'Ask the calendar owner to grant family access.'
+  return
+ }
+ $('login').hidden=true
+ $('manage').hidden=!data.is_owner
+ document.querySelector('main').hidden=false
+ if(!active){active=true;render();refresh()}
+}
+async function manage(operation='list',address=''){
+ const v=authVersion
+ const feedback=$('notice')
+ feedback.textContent='Working…'
+ $('grant').disabled=true
+ try{
+  if(operation==='create'){
+   const result=await client.functions.invoke('create-family-user',{body:{email:address,password:$('newPass').value}})
+   if(result.error){
+    const info=await result.error.context?.json?.().catch(()=>null)
+    throw Error(info?.message||'Could not create the account. Check your connection.')
+   }
+  }
+  const {data,error}=await client.rpc('manage_family',{operation:operation==='create'?'list':operation,address})
+  if(error)throw error
+  if(v!==authVersion||!$('family').open)return
+  $('members').replaceChildren()
+  for(const entry of data){
+   const row=add($('members'),'div','','row member')
+   add(row,'span',entry.member_email)
+   if(entry.owner)add(row,'b','Owner','push')
+   else add(row,'button','Remove','push',()=>{
+    if(confirm('Remove calendar access for '+entry.member_email+'? Their plans will stay.'))manage('remove',entry.member_email)
+   })
+  }
+  feedback.textContent=operation==='list'?'':operation==='remove'?'Access removed.':'Access granted. Share the calendar link privately.'
+  if(operation!=='list')$('address').value=''
+ }catch(err){feedback.textContent=err.message}
+ finally{$('grant').disabled=false;$('newPass').value=''}
+}
 function start(){
  client.auth.onAuthStateChange((event,session)=>{
-  const member=session?.user.app_metadata?.family==='member'
-  $('login').hidden=!!member
+  const v=++authVersion
   $('logout').hidden=!session
-  document.querySelector('main').hidden=!member
-  if(!member){
-   active=false;version++;items=[];$('modal').close();$('form').reset()
-   $('detail').replaceChildren();$('grid').replaceChildren();$('names').replaceChildren()
-   $('message').textContent=session?'This account needs family access.':''
-   return
+  if(!session||event==='SIGNED_OUT'){
+   lockCalendar();$('login').hidden=false;$('message').textContent=''
+  }else{
+   if(event==='SIGNED_IN'&&session.user.id!==start.userId)lockCalendar()
+   start.userId=session.user.id
+   setTimeout(()=>checkAccess(v),0)
   }
-  if(!active){active=true;render();setTimeout(refresh,0)}
  })
+ $('manage').onclick=()=>{$('family').showModal();manage()}
+ $('done').onclick=()=>$('family').close()
+ $('family').onclose=()=>{$('newPass').value='';$('members').replaceChildren()}
+ $('existing').onchange=()=>{
+  const existing=$('existing').checked
+  $('passwordRow').hidden=existing
+  $('newPass').disabled=existing
+  $('grant').textContent=existing?'Add existing account':'Create account'
+ }
+ $('familyForm').onsubmit=event=>{
+  event.preventDefault()
+  manage($('existing').checked?'add':'create',$('address').value.trim())
+ }
  $('login').onsubmit=async event=>{
   event.preventDefault()
   $('message').textContent=''

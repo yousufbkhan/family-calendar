@@ -36,7 +36,7 @@ export const server=createServer(async(req,res)=>{
       body+=chunk
       if(body.length>8192)return send(413,'Entry too large')
     }
-    const {id,date,name,title,time,notes,place="",status,remove}=JSON.parse(body)
+    const {id,date,name,title,time,notes,place="",participants="",status,remove}=JSON.parse(body)
     if(remove){
       db.prepare('DELETE FROM entries WHERE id=?').run(id)
       return send(200,true)
@@ -47,10 +47,10 @@ export const server=createServer(async(req,res)=>{
       if(!['Free','Maybe','Busy'].includes(status))return send(400,'Invalid status')
       item={id:date+'/'+name.trim().toLowerCase(),name:name.trim(),date,status}
     }else{
-      if(typeof place!=="string"||place.length>200||!valid(title,90)||typeof notes!=='string'||notes.length>500||
+      if(typeof participants!=="string"||participants.length>500||typeof place!=="string"||place.length>200||!valid(title,90)||typeof notes!=='string'||notes.length>500||
         !(time===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(time)))return send(400,'Check plan details')
       if(id && (id.includes('/')||!db.prepare('SELECT 1 FROM entries WHERE id=?').get(id)))return send(409,'Plan no longer exists')
-      item={id:id||randomUUID(),name:name.trim(),date,title:title.trim(),time,notes,place:place.trim()}
+      item={id:id||randomUUID(),name:name.trim(),date,title:title.trim(),time,notes,participants:participants.trim(),place:place.trim()}
     }
     db.prepare('INSERT OR REPLACE INTO entries VALUES(?,?)').run(item.id,JSON.stringify(item))
     send(200,item)

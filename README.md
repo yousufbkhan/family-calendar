@@ -18,7 +18,9 @@ Everyone with access can change any entry. Names are labels, not accounts. Stop 
 
 ## GitHub Pages and Supabase
 
-Use a dedicated free Supabase project. Apply schema.sql in the SQL editor. Create each login through Authentication > Users > Add user > Create new user with auto-confirm enabled. Grant family access using the commented update at the end of schema.sql, substituting the account email. Sign in again after granting membership. Disable public signups in Authentication settings. Only members can read and edit entries. For removal revoke membership and sessions. Already-issued access tokens can work until expiry.
+Use a dedicated free Supabase project. Apply schema.sql and then family-access.sql in the SQL editor. Create the first confirmed user in Authentication and insert their UUID into public.family_access with is_owner=true. Deploy create-family-user.ts as create-family-user with the appropriate site origin. It validates the bearer token with Auth and checks ownership before using admin privileges. Keep service keys server-side.
+
+Choose Manage family to create sign-ins or add existing confirmed users. Give each person a unique password privately. Removing access preserves plans and the login account but blocks new database access. Previously loaded information may remain on the device. Participant names and availability are shared labels, independent of accounts.
 
 Enable GitHub Pages from main, /docs. Set local environment variables SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY to the project URL and browser publishable key. Never use a secret or service role key. Run npm ci --ignore-scripts and node build.mjs. Copy dist/index.html and dist/supabase.js into docs, commit and push main. The example workflow is optional for switching to Actions later. The hosted version refreshes once per minute while visible. Local SQLite and Supabase are independent.
 

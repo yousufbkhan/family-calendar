@@ -5,4 +5,27 @@
 <button class="wide primary">Sign in</button><p id="message" role="alert"></p>
 </form>
 <button hidden id="logout" style="margin:10px 0">Sign out</button>
+<style>
+#manage{margin:4px 0 10px;color:#2653a4}
+#family{width:min(480px,96vw);max-height:90dvh;overflow:auto}
+.member{padding:10px 0;border-bottom:1px solid #dde4eb;overflow-wrap:anywhere}
+.member span{min-width:0}
+.member button{color:#aa3535;padding:7px}
+#existing{display:inline;width:22px;min-height:22px;height:22px;vertical-align:middle;margin:0 6px 0 0}
+#notice{color:#264e8a}
+</style>
+<button id="manage" hidden>Manage family</button>
+<dialog id="family" aria-labelledby="familyHeading">
+<div class="row"><h2 id="familyHeading">Family access</h2><button id="done" class="push">Done</button></div>
+<div id="members"></div>
+<form id="familyForm">
+<h3>Add a member</h3>
+<label><input type="checkbox" id="existing">Already has an account</label>
+<label>Email<input id="address" required type="email" autocomplete="off" autocapitalize="none"></label>
+<label id="passwordRow">New password (12+ characters)<input type="password" id="newPass" required minlength="12" autocomplete="new-password"></label>
+<p>For new accounts, share the password privately. No email is sent.</p>
+<button class="wide primary" id="grant">Create account</button>
+</form>
+<p id="notice" role="status"></p>
+</dialog>
 <script src="./supabase.js"></script>
