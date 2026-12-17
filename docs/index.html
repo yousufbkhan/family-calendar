@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our family calendar</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1280px;padding:0 4% 40px;background:#faf8f2;color:#20384b;font:15px system-ui}header,nav,.row{display:flex;align-items:center;gap:10px}header{height:138px;position:relative;overflow:hidden}h1,h2{font:normal 36px Georgia;margin:0;letter-spacing:-1px}h1{font-size:clamp(30px,4vw,48px)}svg{position:absolute;right:0;bottom:0;width:36%;max-height:125px}main{display:grid;grid-template-columns:1fr 320px;background:white;border:1px solid #dedfd8;border-radius:22px;overflow:hidden}section,aside,dialog{padding:26px}aside{background:#f1f5f9;border-left:1px solid #dfe5eb}button,input,textarea{font:inherit;color:inherit;border:1px solid #dae0e4;background:white;border-radius:10px;padding:10px 14px}button{cursor:pointer;font-weight:550;font-size:14px}button:hover{filter:brightness(.95)}.push{margin-left:auto}.primary,.active{background:#285dcc;color:white;border-color:transparent}#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:24px 0 18px}small,b{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#617387}#grid small{text-align:center;padding-bottom:14px}.day{border-radius:0;border-width:1px 0 0;min-height:88px;text-align:left;padding:7px;display:block;align-content:start;overflow:hidden}.day span{display:inline-block;padding:5px;text-align:center;width:30px;border-radius:50%}.today span{background:#285dcc;color:white}.other{color:#99a4af;background:#fafbfc}.selected{box-shadow:inset 0 0 0 2px #4174df;border-radius:11px;background:#edf4ff}i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#299571;margin-right:4px}.Busy{background:#df7165}.Maybe{background:#eca733}em{display:block;font:12px system-ui;color:#254fa0;background:#dfebff;padding:3px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.legend{font-size:13px;display:flex;gap:16px}aside h2{margin:7px 0 26px;font-size:30px}h3{font-size:16px;margin:25px 0 12px}p{color:#617387;font-size:14px;line-height:1.6}.wide,.card{width:100%;margin:5px 0}.card{text-align:left;overflow-wrap:anywhere;padding:14px}.card p{margin:5px 0 0;white-space:pre-wrap}dialog{width:min(420px,94vw);border:none;border-radius:20px;color:inherit}dialog::backdrop{background:#10223566}label{display:block;margin:16px 0;font-size:14px}input,textarea{display:block;width:100%;margin-top:6px}#del{color:#b33}#error{color:#b33}
+@media(max-width:900px){main{display:block}aside{border:0}section,aside{padding:16px}.day{min-height:65px;padding:3px}header{height:96px}h2{font-size:25px}nav{gap:4px}nav button{padding:8px}svg{width:28%}}
+@media(max-width:550px){svg{width:20%}body{padding:0 2% 20px}section{padding:12px 8px}.day{font-size:13px}.day em{font-size:0;height:5px;padding:0;background:#6696ee}#grid small{font-size:10px}.day i{width:6px;height:6px;margin-right:2px}}
+.map{display:block;overflow-wrap:anywhere;color:#2452aa;margin:0 8px 15px;font-size:14px;padding:5px} [hidden]{display:none!important}</style>
+<header><h1>Our family calendar</h1>
+<svg viewBox="0 0 400 130" aria-hidden="true">
+<g stroke="#efab36" stroke-width="5" stroke-linecap="round"><circle cx="246" cy="82" r="39" fill="#ffd569" stroke="none"/><path d="M246 28v-15m-28 22-9-15m-10 34-16-9m109 10 16-10m-35-10 10-16"/></g>
+<path fill="#97b9ea" d="M0 130Q105 34 219 105Q320 49 400 116V130"/>
+<path fill="#719e7a" d="M113 130Q310 30 400 130"/>
+<path fill="#b9d699" d="M0 130Q101 64 304 130"/>
+<path d="M82 54q10-3 16 6 4-10 15-11m20-15q8-1 13 6 4-8 11-8" stroke="#20384b" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg></header>
+<div id="error" role="alert"></div>
+<main hidden><section><nav><h2 id="month"></h2><button class="push" id="today">Today</button><button id="prev" aria-label="Previous month">❮</button><button id="next" aria-label="Next month">❯</button></nav>
+<div id="grid"></div><div class="legend"><span><i></i>Free</span><span><i class="Maybe"></i>Maybe</span><span><i class="Busy"></i>Busy</span></div></section>
+<aside id="detail"></aside></main>
+<dialog id="modal"><form id="form"><div class="row"><h2 id="heading"></h2><button class="push" type="button" id="close" aria-label="Close">×</button></div>
+<label>Your name<input id="person" maxlength="40" required list="names"></label><datalist id="names"></datalist>
+<label>Date<input id="date" type="date" required></label>
+<div id="fields"><label>Plan<input id="title" maxlength="90" placeholder="Family dinner"></label><label>Start time (optional)<input id="time" type="time"></label><label>Location (optional)<input id="place" maxlength="200" placeholder="Restaurant, venue or address"></label><label>Notes<textarea id="notes" maxlength="500"></textarea></label></div>
+<div class="row" id="choices"></div><p id="warning" role="alert"></p>
+<div class="row"><button type="button" id="del">Remove</button><button class="primary push" id="save">Save</button></div></form></dialog>
+<form id="login" style="max-width:390px;margin:30px auto;background:white;padding:28px;border-radius:20px">
+<h2>Family sign in</h2>
+<label>Email<input id="email" type="email" autocomplete="username" required></label>
+<label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+<button class="wide primary">Sign in</button><p id="message" role="alert"></p>
+</form>
+<button hidden id="logout" style="margin:10px 0">Sign out</button>
+<script src="./supabase.js"></script>
+
+<script>
+const $=id=>document.getElementById(id)
+const key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+const fmt=(d,options)=>d.toLocaleDateString('en-US',options)
+let day=new Date(),items=[],version=0
+function add(parent,tag,text,cls='',click){
+ const el=document.createElement(tag)
+ el.textContent=text;el.className=cls
+ if(click)el.onclick=click
+ parent.append(el);return el
+}
+function render(){
+ const grid=$('grid'),panel=$('detail'),y=day.getFullYear(),m=day.getMonth()
+ grid.replaceChildren();panel.replaceChildren()
+ $('month').textContent=fmt(day,{month:'long',year:'numeric'})
+ for(const s of 'Sun Mon Tue Wed Thu Fri Sat'.split(' '))add(grid,'small',s)
+ const offset=new Date(y,m,1).getDay()
+ for(let n=1-offset;n<=Math.ceil((offset+new Date(y,m+1,0).getDate())/7)*7-offset;n++){
+  const d=new Date(y,m,n),k=key(d),selected=k===key(day)
+  const cell=add(grid,'button','','day'+(selected?' selected':'')+(k===key(new Date())?' today':'')+(m!==d.getMonth()?' other':''),()=>{day=d;render();if(innerWidth<=550)panel.scrollIntoView({behavior:'smooth'})})
+  cell.setAttribute('aria-label',d.toDateString());cell.setAttribute('aria-pressed',selected)
+  add(cell,'span',d.getDate())
+  const entries=items.filter(e=>e.date===k),plans=entries.filter(e=>!e.status)
+  if(plans.length)add(cell,'em',(plans.length>1?'+'+(plans.length-1)+' · ':'')+plans[0].title)
+  const dots=add(cell,'div','')
+  for(const e of entries.filter(e=>e.status))add(dots,'i','',e.status).title=e.name+' · '+e.status
+ }
+ const entries=items.filter(e=>e.date===key(day))
+ add(panel,'b',fmt(day,{weekday:'long'}));add(panel,'h2',fmt(day,{month:'long',day:'numeric'}))
+ add(panel,'h3','Plans')
+ const plans=entries.filter(e=>!e.status)
+ if(!plans.length)add(panel,'p','No plans yet.')
+ for(const e of plans){
+  const card=add(panel,'button',e.title,'card',()=>edit(false,e))
+  if(e.place){
+   const link=add(panel,'a',e.place+' ↗','map')
+   link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.place)
+   link.target='_blank';link.rel='noopener noreferrer'
+  }
+  add(card,'p',(e.time||'All day')+' · '+e.name+(e.notes?'\n'+e.notes:''))
+ }
+ add(panel,'button','＋ Add plan','primary wide',()=>edit(false))
+ add(panel,'h3','Availability')
+ const people=entries.filter(e=>e.status)
+ if(!people.length)add(panel,'p','No one has shared availability yet.')
+ for(const e of people){
+  const card=add(panel,'button',e.name,'card row',()=>edit(true,e))
+  const label=add(card,'span',e.status,'push');label.prepend(add(card,'i','',e.status))
+ }
+ add(panel,'button','Set availability','wide',()=>edit(true))
+}
+const client=window.supabase.createClient('https://ngoxxlzixvbovomyotww.supabase.co','sb_publishable_THoIZaAMh2t4Vsv3TdMImQ_Mrjs6I5D',{auth:{storageKey:'fcal-session',detectSessionInUrl:false}})
+let active=false
+function start(){
+ client.auth.onAuthStateChange((event,session)=>{
+  const member=session?.user.app_metadata?.family==='member'
+  $('login').hidden=!!member
+  $('logout').hidden=!session
+  document.querySelector('main').hidden=!member
+  if(!member){
+   active=false;version++;items=[];$('modal').close();$('form').reset()
+   $('detail').replaceChildren();$('grid').replaceChildren();$('names').replaceChildren()
+   $('message').textContent=session?'This account needs family access.':''
+   return
+  }
+  if(!active){active=true;render();setTimeout(refresh,0)}
+ })
+ $('login').onsubmit=async event=>{
+  event.preventDefault()
+  $('message').textContent=''
+  const {error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value})
+  $('password').value=''
+  if(error)$('message').textContent=error.message
+ }
+ $('logout').onclick=async ()=>{
+  localStorage.removeItem('familyName')
+  const {error}=await client.auth.signOut({scope:'local'})
+  if(error)$('error').textContent=error.message
+ }
+ setInterval(()=>{if(active&&!document.hidden)refresh()},60000)
+ document.addEventListener('visibilitychange',()=>{if(active&&!document.hidden)refresh()})
+}
+async function api(data){
+ const table=()=>client.from('family_entries')
+ if(!data){
+  const rows=[]
+  for(let i=0;;i+=500){
+   const {data:batch,error}=await table().select('*').order('id').range(i,i+499)
+   if(error)throw error
+   rows.push(...batch)
+   if(batch.length<500)return rows
+  }
+ }
+ const {remove,id,...fields}=data
+ fields.name=fields.name?.trim()
+ let query
+ if(remove)query=table().delete().eq('id',id)
+ else if(fields.status)query=table().upsert({...fields,id:fields.date+'/'+fields.name.toLowerCase()})
+ else if(id)query=table().update(fields).eq('id',id)
+ else query=table().insert({...fields,id:crypto.randomUUID()})
+ const {error}=await query.select('id').single()
+ if(error)throw error
+}
+
+async function refresh(){
+ const v=++version
+ try{
+ const result=await api()
+ if(v!==version)return
+ $('error').textContent=''
+ result.sort((a,b)=>(a.time||'').localeCompare(b.time||''))
+ if(JSON.stringify(result)!==JSON.stringify(items)){items=result;render()}
+ }catch{$('error').textContent='Calendar offline. Retrying…'}
+}
+function edit(av,e={}){
+ $('heading').textContent=av?'Availability':e.id?'Edit plan':'Add plan'
+ $('names').replaceChildren()
+ for(const name of new Set(items.map(i=>i.name)))add($('names'),'option',name)
+ $('person').value=e.name||localStorage.familyName||''
+ $('date').value=key(day)
+ $('date').disabled=$('person').disabled=!!(av&&e.id)
+ $('fields').hidden=av;$('title').required=!av
+ for(const k of ['title','time','place','notes'])$(k).value=e[k]||''
+ $('warning').textContent='';$('del').hidden=!e.id
+ let status=e.status||'Free'
+ function choices(){
+ $('choices').replaceChildren()
+ if(av)for(const s of ['Free','Maybe','Busy']){
+ const btn=add($('choices'),'button',s,status===s?'active':'',()=>{status=s;choices()})
+ btn.type='button'
+ }
+ }
+ choices()
+ async function submit(remove){
+ $('save').disabled=$('del').disabled=true
+ try{
+ const name=$('person').value.trim(),date=$('date').value
+ await api(remove?{id:e.id,remove:true}:{id:e.id,name,date,status:av?status:null,title:$('title').value,time:$('time').value,place:$('place').value.trim(),notes:$('notes').value})
+ if(!remove){day=new Date(date+'T12:00');if(!e.id)localStorage.familyName=name}
+ $('modal').close();render();await refresh()
+ }catch(err){$('warning').textContent=err.message}
+ finally{$('save').disabled=$('del').disabled=false}
+ }
+ $('del').onclick=()=>{if(confirm('Remove this entry?'))submit(true)}
+ $('form').onsubmit=event=>{event.preventDefault();submit(false)}
+ $('modal').showModal()
+}
+$('close').onclick=()=>$('modal').close()
+$('today').onclick=()=>{day=new Date();render()}
+for(const [id,n] of [['prev',-1],['next',1]])$(id).onclick=()=>{day=new Date(day.getFullYear(),day.getMonth()+n,1);render()}
+start()
+</script></html>
