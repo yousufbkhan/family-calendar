@@ -112,6 +112,17 @@ header h1{line-height:1.06}
 html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 #tabs button{white-space:nowrap}
 #home .install{margin-bottom:10px}
+#colorKey{gap:0 8px;justify-content:center}
+.colorChip{font-size:14px;min-height:44px;padding:4px;border:none;overflow-wrap:anywhere;max-width:100%;text-decoration:underline;text-decoration-color:#b4c2d4;text-underline-offset:4px}
+.colorChip i,.day i{box-shadow:0 0 0 1px #20384b38}
+.colorChip i{width:11px;height:11px}
+#colorTitle{overflow-wrap:anywhere}
+#swatch{width:68px;height:58px;padding:3px;flex-shrink:0}
+.hexLabel{flex:1;min-width:0}
+#hex{font:18px monospace}
+#tabs #homeTab{flex:1.22}
+#tabs #addTab{flex:.73}
+#colorError{color:#a32828}
 </style>
 <header><h1>Our family calendar</h1>
 <svg viewBox="0 0 400 130" aria-hidden="true">
@@ -122,14 +133,19 @@ html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 <path d="M82 54q10-3 16 6 4-10 15-11m20-15q8-1 13 6 4-8 11-8" stroke="#20384b" stroke-width="3" fill="none" stroke-linecap="round"/>
 </svg></header>
 <div id="error" role="alert"></div>
-<main><div id="home">
+<main><div id="home" hidden>
 <div class="surface"><small>Today</small><h2 id="homeDate"></h2><div id="people"></div><button class="wide primary" id="quickHome">Quick availability</button></div>
 <div id="nextFree" class="surface"></div>
 <div class="surface agendaBox"><div class="row"><h2>Upcoming plans</h2></div><div id="upcoming"></div></div>
 <details class="install"><summary>Add to iPhone Home Screen</summary><p>Open this page in Safari. Tap Share, then Add to Home Screen. Turn on Open as Web App if shown, then tap Add. Sign in when prompted. Internet access is required.</p></details>
-</div><div id="calendar" hidden><section><nav><h2 id="month"></h2><button class="push" id="today">Today</button><button id="prev" aria-label="Previous month">❮</button><button id="next" aria-label="Next month">❯</button></nav>
+</div><div id="calendar"><section><nav><h2 id="month"></h2><button class="push" id="today">Today</button><button id="prev" aria-label="Previous month">❮</button><button id="next" aria-label="Next month">❯</button></nav>
 <div id="grid"></div><div class="legend"><span class="planKey">Plans</span><span id="colorKey"></span></div><button class="wide" id="quickCal">Quick availability</button></section>
-<aside id="detail"></aside></div><nav id="tabs" aria-label="Family calendar"><button id="homeTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Home</button><button id="calTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5H21V21H3ZM3 10H21M7 3V7M17 3V7M8 15H10M14 15H16"/></svg>Calendar</button><button id="addTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V20M4 12H20"/></svg>Add</button><button id="findTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17L22 22M19 11A8 8 0 1 1 3 11A8 8 0 1 1 19 11M11 6V11L14 13"/></svg>Find time</button><button id="quickTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12L9 17L20 5"/></svg>Availability</button></nav></main>
+<aside id="detail"></aside></div><nav id="tabs" aria-label="Family calendar"><button id="calTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5H21V21H3ZM3 10H21M7 3V7M17 3V7M8 15H10M14 15H16"/></svg>Calendar</button><button id="homeTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z"/></svg>Quick View</button><button id="addTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V20M4 12H20"/></svg>Add</button><button id="findTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 17L22 22M19 11A8 8 0 1 1 3 11A8 8 0 1 1 19 11M11 6V11L14 13"/></svg>Find time</button><button id="quickTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12L9 17L20 5"/></svg>Availability</button></nav></main>
+<dialog id="colorDialog" aria-labelledby="colorTitle"><form id="colorForm">
+<h2 id="colorTitle"></h2><p>Choose a color or enter a hex code. Everyone will see this color.</p>
+<div class="row"><input type="color" id="swatch" aria-label="Choose color"><label class="hexLabel">Hex color<input id="hex" spellcheck="false" autocapitalize="characters" autocomplete="off" maxlength="7" placeholder="#123456" required></label></div>
+<p id="colorError" role="alert"></p><div class="row"><button type="button" id="cancelColor">Cancel</button><button class="primary push" id="saveColor">Save color</button></div>
+</form></dialog>
 <dialog id="picker" aria-labelledby="pickTitle">
 <div class="row"><h2 id="pickTitle">Quick availability</h2><button id="pickCancel" class="push" aria-label="Close">×</button></div>
 <p>Tap any dates, even across months. Tap again to deselect.</p>
@@ -273,10 +289,49 @@ async function openFinder(){
 $('finder').onchange=suggest
 $('finderClose').onclick=()=>$('finder').close()
 const palette=['#7c4158','#ac461e','#535d75','#2559bc','#087666','#744f25','#4c659c','#316449','#946127','#9c3561','#7343a6','#006885']
-function color(name){return palette[[...who(name)].reduce((h,c)=>(h*33+c.codePointAt(0))%palette.length,0)]}
+let memberColors=new Map(),colorsChanged=false
+function color(name){return memberColors.get(who(name))||fallbackColor(name)}
+function ink(hex){
+ const [r,g,b]=hex.slice(1).match(/../g).map(v=>{const x=parseInt(v,16)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4})
+ return .2126*r+.7152*g+.0722*b>.179?'#111':'white'
+}
+function chooseColor(name){
+ $('colorTitle').textContent=name+'’s color'
+ $('hex').value=color(name).toUpperCase()
+ $('swatch').value=color(name)
+ $('colorError').textContent=''
+ $('colorForm').onsubmit=async event=>{
+  event.preventDefault()
+  const hex=$('hex').value.trim().toUpperCase()
+  if(!/^#[0-9A-F]{6}$/.test(hex)){$('colorError').textContent='Enter six hex digits after #.';return}
+  $('saveColor').disabled=true
+  try{
+   const next=new Map(memberColors).set(who(name),hex)
+   if(typeof client==='undefined')localStorage.setItem('familyColors',JSON.stringify([...next]))
+   else{
+    const result=await client.from('family_colors').upsert({name_key:who(name),hex}).select('hex').single()
+    if(result.error)throw result.error
+   }
+   memberColors=next
+   $('colorDialog').close();render()
+  }catch(err){$('colorError').textContent=err.message}
+  finally{$('saveColor').disabled=false}
+ }
+ $('colorDialog').showModal()
+}
+$('cancelColor').onclick=()=>$('colorDialog').close()
+$('swatch').oninput=()=>{$('hex').value=$('swatch').value.toUpperCase()}
+$('hex').oninput=()=>{
+ const s=$('hex').value.trim()
+ if(/^#?[0-9a-f]{6}$/i.test(s)){
+  $('swatch').value='#'+s.replace('#','')
+  if(!s.startsWith('#'))$('hex').value='#'+s
+ }
+}
+function fallbackColor(name){return palette[[...who(name)].reduce((h,c)=>(h*33+c.codePointAt(0))%palette.length,0)]}
 function badge(parent,name){
  const el=add(parent,'span',name.slice(0,1).toUpperCase(),'avatar')
- el.style.background=color(name);el.setAttribute('aria-hidden','true');parent.prepend(el)
+ el.style.background=color(name);el.style.color=ink(color(name));el.setAttribute('aria-hidden','true');parent.prepend(el)
 }
 function roster(){
  const names=new Map()
@@ -374,20 +429,20 @@ $('pickNext').onclick=()=>{cursor.setMonth(cursor.getMonth()+1);drawPicker()}
 $('pickCancel').onclick=()=>$('picker').close()
 $('applyDates').onclick=()=>{$('picker').close();edit(true,{},[...picked].sort())}
 $('backDates').onclick=()=>{$('modal').close();drawPicker();$('picker').showModal()}
-$('homeTab').onclick=()=>{day=new Date();render();switchPage(true)}
+$('homeTab').onclick=()=>{dashboard();switchPage(true)}
 $('calTab').onclick=()=>switchPage(false)
 $('addTab').onclick=()=>{if(!$('home').hidden)day=new Date();edit(false)}
 $('findTab').onclick=()=>{if(!$('home').hidden)day=new Date();openFinder()}
 $('quickTab').onclick=$('quickHome').onclick=()=>{if(!$('home').hidden)day=new Date();pickDates()}
 $('quickCal').onclick=pickDates
-switchPage(true)
+switchPage(false)
 function render(){
  dashboard()
  const grid=$('grid'),panel=$('detail'),y=day.getFullYear(),m=day.getMonth()
  grid.replaceChildren();panel.replaceChildren()
  $('colorKey').replaceChildren()
  for(const name of roster()){
-  const chip=add($('colorKey'),'span',name)
+  const chip=add($('colorKey'),'button',name,'colorChip',()=>chooseColor(name));chip.setAttribute('aria-label','Change color for '+name);chip.title='Change color for '+name
   chip.prepend(add(chip,'i',''));chip.firstChild.style.background=color(name)
  }
  $('month').textContent=fmt(day,{month:'long',year:'numeric'})
@@ -448,7 +503,7 @@ async function refresh(){
  if(v!==version)return
  $('error').textContent=''
  result.sort((a,b)=>(a.time||'').localeCompare(b.time||''))
- if(JSON.stringify(result)!==JSON.stringify(items)){items=result;render();if($('finder').open)suggest()}else if(!$('home').hidden)dashboard()
+ if(colorsChanged||JSON.stringify(result)!==JSON.stringify(items)){colorsChanged=false;items=result;render();if($('finder').open)suggest()}else if(!$('home').hidden)dashboard()
  }catch{$('error').textContent='Calendar offline. Retrying…'}
 }
 function edit(av,e={},dates=null){
@@ -514,5 +569,6 @@ function edit(av,e={},dates=null){
 $('close').onclick=()=>$('modal').close()
 $('today').onclick=()=>{day=new Date();render()}
 for(const [id,n] of [['prev',-1],['next',1]])$(id).onclick=()=>{day=new Date(day.getFullYear(),day.getMonth()+n,1);render()}
+try{memberColors=new Map(JSON.parse(localStorage.getItem('familyColors')||'[]'))}catch{}
 render();refresh();setInterval(refresh,15000)
 </script></html>

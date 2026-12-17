@@ -3,7 +3,7 @@ let active=false
 let authVersion=0
 function lockCalendar(){
  $('finder').close();$('matches').replaceChildren();$('group').replaceChildren()
- $('picker').close();picked.clear();$('people').replaceChildren();$('upcoming').replaceChildren();$('nextFree').replaceChildren();$('colorKey').replaceChildren();switchPage(true)
+ $('picker').close();picked.clear();$('people').replaceChildren();$('upcoming').replaceChildren();$('nextFree').replaceChildren();$('colorKey').replaceChildren();switchPage(false);memberColors.clear();$('colorDialog').close()
  active=false;version++;items=[]
  document.querySelector('main').hidden=true
  $('manage').hidden=true
@@ -99,7 +99,10 @@ function start(){
 async function api(data){
  const table=()=>client.from('family_entries')
  if(!data){
-  const lookup=await client.from('family_aliases').select('alias,display_name')
+  const [lookup,colors]=await Promise.all([client.from('family_aliases').select('alias,display_name'),client.from('family_colors').select('name_key,hex')])
+  if(colors.error)throw colors.error
+  const next=new Map((colors.data||[]).map(r=>[r.name_key,r.hex]))
+  if(next.size!==memberColors.size||[...next].some(([k,v])=>memberColors.get(k)!==v)){memberColors=next;colorsChanged=true}
   if(lookup.error)throw lookup.error
   aliases=new Map((lookup.data||[]).map(r=>[r.alias,r.display_name]))
   const rows=[]
