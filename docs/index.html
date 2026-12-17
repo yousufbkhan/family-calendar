@@ -90,12 +90,12 @@ select{display:block;width:100%;font:inherit;padding:10px;border-radius:10px;bac
 <div class="pair"><label>From<input type="date" id="fromDay"></label><label>Through<input type="date" id="toDay"></label></div>
 <div class="pair"><label>Earliest start<input type="time" id="earliest" value="08:00"></label><label>Finish by<input type="time" id="latest" value="22:00"></label></div>
 <label>Time needed<select id="minutes"><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="90">1½ hours</option><option value="120">2 hours</option><option value="180">3 hours</option><option value="240">4 hours</option></select></label>
-<h3>Best days</h3><p>Everyone first, then a majority. Plans are shown for reference. Tap a day to start a plan.</p>
+<h3>Best days</h3><p>Everyone first, then a majority. Booked time is excluded for each organizer and guest. Tap a day to start a plan.</p>
 <div id="matches" aria-live="polite"></div></dialog>
 <dialog id="modal"><form id="form"><div class="row"><h2 id="heading"></h2><button class="push" type="button" id="close" aria-label="Close">×</button></div>
 <label><span id="nameLabel">Your name</span><input id="person" maxlength="40" required list="names"></label><datalist id="names"></datalist>
 <label>Date<input id="date" type="date" required></label>
-<div id="fields"><label>Plan<input id="title" maxlength="90" placeholder="Family dinner"></label><label>Start time (optional)<input id="time" type="time"></label><label>Who’s going? (optional)<input id="participants" maxlength="500" placeholder="Sam, Alex, Grandma"></label><label>Location (optional)<input id="place" maxlength="200" placeholder="Restaurant, venue or address"></label><label>Notes<textarea id="notes" maxlength="500"></textarea></label></div>
+<div id="fields"><label>Plan<input id="title" maxlength="90" placeholder="Family dinner"></label><label>Start time (optional)<input id="time" type="time"></label><label>End time<input id="end_time" type="time"></label><p>Leave both times blank for all day. Without an end time, a plan blocks the rest of the day. Use midnight to finish at day’s end.</p><label>Who’s going? (comma-separated)<input id="participants" maxlength="500" placeholder="Sam, Alex, Grandma"></label><label>Location (optional)<input id="place" maxlength="200" placeholder="Restaurant, venue or address"></label><label>Notes<textarea id="notes" maxlength="500"></textarea></label></div>
 <div id="availability">
 <label>Through (optional, inclusive)<input type="date" id="through"></label>
 <div class="row" id="choices"></div>
@@ -157,28 +157,48 @@ function dateRange(first,last){
  }
  return dates
 }
+let aliases=new Map()
+function canonical(name){return aliases.get(name.trim().toLowerCase())||name.trim()}
+function who(name){return canonical(name).toLowerCase()}
+function booking(plan){
+ const people=new Set([plan.name,...(plan.participants||'').split(',')].map(who).filter(Boolean))
+ return {people,a:plan.time?clockMinutes(plan.time):0,b:plan.end_time?clockMinutes(plan.end_time)||1440:1440}
+}
+function conflicts(plan,rows){
+ const proposed=booking(plan)
+ return rows.filter(e=>!e.status&&e.id!==plan.id&&e.date===plan.date).filter(e=>{
+  const other=booking(e)
+  return proposed.a<other.b&&other.a<proposed.b&&[...other.people].some(p=>proposed.people.has(p))
+ })
+}
 function bestTimes(rows,names,dates,from,until,duration,now=new Date()){
+ const plans=new Map()
+ for(const row of rows)if(!row.status){
+  if(!plans.has(row.date))plans.set(row.date,[])
+  plans.get(row.date).push(booking(row))
+ }
  const byDay=new Map()
  for(const r of rows)if(r.status){
   if(!byDay.has(r.date))byDay.set(r.date,new Map())
-  byDay.get(r.date).set(r.name.trim().toLowerCase(),r)
+  byDay.get(r.date).set(who(r.name),r)
  }
  const results=[]
  for(const date of dates){
   if(date<key(now))continue
   const start=date===key(now)?Math.max(from,now.getHours()*60+now.getMinutes()+(now.getSeconds()?1:0)):from
+  const booked=plans.get(date)||[]
   const slots=names.map(name=>{
-   const r=byDay.get(date)?.get(name.toLowerCase())
+   const r=byDay.get(date)?.get(who(name))
    if(!r||r.status==='Maybe')return {name,unknown:true}
    const t=r.time?clockMinutes(r.time):0
-   return {name,a:r.status==='Free'?t:0,b:r.status==='Busy'?t:1440}
+   return {name,blocks:booked.filter(p=>p.people.has(who(name))),a:r.status==='Free'?t:0,b:r.status==='Busy'?t:1440}
   })
   let best
-  for(const a of new Set([start,...slots.filter(s=>s.a>start).map(s=>s.a)])){
+  for(const a of new Set([start,...booked.map(p=>p.b).filter(b=>b>start),...slots.filter(s=>s.a>start).map(s=>s.a)])){
    if(a+duration>until)continue
-   const free=slots.filter(s=>s.a<=a&&s.b>=a+duration)
+   const free=slots.filter(s=>s.a<=a&&s.b>=a+duration&&!s.blocks.some(p=>p.a<a+duration&&p.b>a))
    if(free.length<=names.length/2)continue
-   const b=Math.min(until,...free.map(s=>s.b))
+   const b=Math.min(until,...free.map(s=>Math.min(s.b,...s.blocks.filter(p=>p.a>=a+duration).map(p=>p.a))))
    if(!best||free.length>best.free.length||(free.length===best.free.length&&b-a>best.b-best.a)){
     best={date,a,b,free:free.map(s=>s.name),unknown:slots.filter(s=>s.unknown).map(s=>s.name),busy:slots.filter(s=>!s.unknown&&!free.includes(s)).map(s=>s.name)}
    }
@@ -201,7 +221,7 @@ function suggest(){
   for(const r of results){
    const card=add(out,'button',fmt(new Date(r.date+'T12:00'),{weekday:'short',month:'short',day:'numeric'})+' · '+r.free.length+'/'+names.length+' free','card',()=>{
     $('finder').close();day=new Date(r.date+'T12:00');render()
-    edit(false,{time:hhmm(r.a),participants:r.free.join(', ').length<=500?r.free.join(', '):''})
+    edit(false,{name:r.free[0],time:hhmm(r.a),end_time:hhmm((r.a+duration)%1440),participants:r.free.join(', ').length<=500?r.free.join(', '):''})
    })
    add(card,'p',pretty(r.a)+' – '+pretty(r.b))
    add(card,'p','Free · '+r.free.join(', '))
@@ -213,14 +233,15 @@ function suggest(){
   }
  }catch(err){add(out,'p',err.message)}
 }
-function openFinder(){
+async function openFinder(){
+ await refresh();if($('error').textContent||document.querySelector('main').hidden)return
  const first=new Date(Math.max(Date.now(),day.getTime()))
  $('fromDay').value=key(first)
  first.setDate(first.getDate()+29);$('toDay').value=key(first)
  $('group').replaceChildren()
  const names=new Map()
  for(const e of items)for(const raw of [e.name,...(e.participants||'').split(',')]){
-  const name=raw.trim()
+  const name=canonical(raw)
   if(name&&name.length<=40)names.set(name.toLowerCase(),name)
  }
  for(const name of [...names.values()].sort()){
@@ -265,7 +286,7 @@ function render(){
    link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(e.place)
    link.target='_blank';link.rel='noopener noreferrer'
   }
-  add(card,'p',(e.time?new Date(e.date+'T'+e.time).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'All day')+' · '+e.name+(e.notes?'\n'+e.notes:''))
+  add(card,'p',(e.time?pretty(clockMinutes(e.time))+' – '+pretty(e.end_time?clockMinutes(e.end_time)||1440:1440):'All day')+' · '+e.name+(e.notes?'\n'+e.notes:''))
  }
 
  add(panel,'h3','Availability')
@@ -375,6 +396,9 @@ function start(){
 async function api(data){
  const table=()=>client.from('family_entries')
  if(!data){
+  const lookup=await client.from('family_aliases').select('alias,display_name')
+  if(lookup.error)throw lookup.error
+  aliases=new Map((lookup.data||[]).map(r=>[r.alias,r.display_name]))
   const rows=[]
   for(let i=0;;i+=500){
    const {data:batch,error}=await table().select('*').order('id').range(i,i+499)
@@ -427,7 +451,7 @@ function edit(av,e={}){
  $('date').onchange=()=>{$('through').min=$('date').value}
  $('since').value=av?e.time||'':''
  $('fields').hidden=av;$('title').required=!av
- for(const k of ['title','time','place','participants','notes'])$(k).value=e[k]||''
+ for(const k of ['title','time','end_time','place','participants','notes'])$(k).value=e[k]||''
  $('warning').textContent='';$('del').hidden=!e.id
  let status=e.status||'Free'
  function choices(){
@@ -442,7 +466,7 @@ function edit(av,e={}){
  async function submit(remove){
  $('save').disabled=$('del').disabled=true
  try{
- const name=$('person').value.trim(),date=$('date').value
+ const name=canonical($('person').value),date=$('date').value
  if(!name)throw Error('Enter a name.')
  const endDate=av&&$('through').value||date
  if(av&&!remove){
@@ -450,8 +474,16 @@ function edit(av,e={}){
   const count=items.filter(i=>i.status&&i.name.toLowerCase()===name.toLowerCase()&&days.includes(i.date)&&e.id!==i.id).length
   if(count&&!confirm('Replace '+count+' existing availability '+(count===1?'entry':'entries')+' for '+name+'?'))return
  }
- await api(remove?{id:e.id,remove:true}:{id:e.id,name,date,status:av?status:null,title:$('title').value,time:av?$('since').value:$('time').value,...(av?{endDate}:{}),participants:$('participants').value.trim(),place:$('place').value.trim(),notes:$('notes').value})
- if(!remove){day=new Date(date+'T12:00');if(!av&&!e.id)localStorage.familyName=name}
+ const end_time=$('end_time').value
+ if(!av&&!remove){
+  const time=$('time').value
+  if(end_time&&(!time||(end_time!=='00:00'&&end_time<=time)))throw Error('Choose a start time and a later end time on the same day.')
+  const latest=await api()
+  const clashes=conflicts({id:e.id,name,date,time,end_time,participants:$('participants').value},latest)
+  if(clashes.length)throw Error('Someone is already booked for '+clashes.map(p=>p.title).join(', ')+'. Change the time or attendees.')
+ }
+ await api(remove?{id:e.id,remove:true}:{id:e.id,name,date,status:av?status:null,title:$('title').value,time:av?$('since').value:$('time').value,...(av?{endDate}:{end_time}),participants:$('participants').value.trim(),place:$('place').value.trim(),notes:$('notes').value})
+ if(!remove){day=new Date(date+'T12:00');if(!av&&!e.id&&!e.name)localStorage.familyName=name}
  $('modal').close();render();await refresh()
  }catch(err){$('warning').textContent=err.message}
  finally{$('save').disabled=$('del').disabled=false}

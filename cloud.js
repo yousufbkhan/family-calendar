@@ -96,6 +96,9 @@ function start(){
 async function api(data){
  const table=()=>client.from('family_entries')
  if(!data){
+  const lookup=await client.from('family_aliases').select('alias,display_name')
+  if(lookup.error)throw lookup.error
+  aliases=new Map((lookup.data||[]).map(r=>[r.alias,r.display_name]))
   const rows=[]
   for(let i=0;;i+=500){
    const {data:batch,error}=await table().select('*').order('id').range(i,i+499)
